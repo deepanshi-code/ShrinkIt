@@ -15,7 +15,7 @@ node server.js
 ```
 Then open `http://localhost:3000`.
 
-If `g++` is available on your machine, the server automatically compiles the C++ Huffman engine (`main1.cpp`, `HuffmanEncodercpp1.cpp`, `minheap.cpp`, `frequency.cpp`) on first start and routes compression/decompression through the real compiled binary via `/api/compress` and `/api/decompress`. If `g++` isn't available, it falls back automatically to the in-browser JavaScript engine (`sb01.js`) — either way, the UI works the same.
+If `g++` is available on your machine, the server automatically compiles the C++ Huffman engine (`main1.cpp`, `HuffmanEncodercpp1.cpp`, `minheap.cpp`) on first start and routes compression/decompression through the real compiled binary via `/api/compress` and `/api/decompress`. If `g++` isn't available, it falls back automatically to the in-browser JavaScript engine (`sb01.js`) — either way, the UI works the same.
 
 ---
 
@@ -29,7 +29,7 @@ npm test
 Runs the browser/Node engine's suite (`tests/sb01.test.js`, 19 cases) — golden byte-for-byte compatibility against C++-produced archives, round trips, corrupt-archive rejection, oversized-input handling, and cancellation/progress reporting.
 
 ```
-g++ -std=c++11 -O2 -DUSE_DARSH_TREE main1.cpp HuffmanEncodercpp1.cpp minheap.cpp frequency.cpp -o shrinkbyte
+g++ -std=c++11 -O2 -DUSE_DARSH_TREE main1.cpp HuffmanEncodercpp1.cpp minheap.cpp -o shrinkbyte
 ./shrinkbyte test
 ```
 Runs the C++ engine's own suite (16 cases) covering the same edge cases — empty/single-byte input, corrupt headers, oversized archives, and the CLI's round-trip verification.

@@ -41,7 +41,7 @@ function sendText(res, status, message) {
 // ---------------------------------------------------------------------------
 function buildBackend() {
   if (fs.existsSync(BIN_PATH)) return true;
-  const sources = ['main1.cpp', 'HuffmanEncodercpp1.cpp', 'minheap.cpp', 'frequency.cpp'];
+  const sources = ['main1.cpp', 'HuffmanEncodercpp1.cpp', 'minheap.cpp'];
   try {
     // Same command as backend/build.txt
     execFileSync('g++', ['-std=c++11', '-O2', '-DUSE_DARSH_TREE', ...sources, '-o', BIN_NAME], { cwd: BACKEND_DIR, stdio: 'pipe' });
