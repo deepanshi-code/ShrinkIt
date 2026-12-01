@@ -125,11 +125,8 @@ const btnDownloadFile = document.getElementById('btnDownloadFile');
 const btnResetAll = document.getElementById('btnResetAll');
 
 // Modals (native <dialog>: focus trap, Escape to close and focus return come built in)
-const teamModal = document.getElementById('teamModal');
 const archModal = document.getElementById('archModal');
-const btnTeamModal = document.getElementById('btnTeamModal');
 const btnArchitectureModal = document.getElementById('btnArchitectureModal');
-const btnCloseTeamModal = document.getElementById('btnCloseTeamModal');
 const btnCloseArchModal = document.getElementById('btnCloseArchModal');
 
 // Toast
@@ -274,17 +271,12 @@ function setupModeSelection() {
 
 // Setup Modals
 function setupModals() {
-  btnTeamModal.addEventListener('click', () => teamModal.showModal());
-  btnCloseTeamModal.addEventListener('click', () => teamModal.close());
-
   btnArchitectureModal.addEventListener('click', () => archModal.showModal());
   btnCloseArchModal.addEventListener('click', () => archModal.close());
 
   // Clicking the dimmed area around the card closes the dialog
-  [teamModal, archModal].forEach(dialog => {
-    dialog.addEventListener('click', (e) => {
-      if (e.target === dialog) dialog.close();
-    });
+  archModal.addEventListener('click', (e) => {
+    if (e.target === archModal) archModal.close();
   });
 }
 
