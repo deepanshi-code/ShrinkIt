@@ -1,6 +1,8 @@
 #include "HuffmanEncoderheader1.h"
 #include <climits>
 #include <fstream>
+#include <new>
+#include <stdexcept>
 namespace 
 {
 const size_t HEADER_SIZE = 4 + 8 + 2;
@@ -8,6 +10,9 @@ const size_t ENTRY_SIZE = 1 + 4;
 // Same 1 GB limit as the browser engine (sb01.js MAX_INPUT_BYTES) and the local
 // Node server (server.js MAX_BYTES), so all three agree on what "too large" means.
 const uint64_t MAX_INPUT_BYTES = 1024ULL * 1024 * 1024;
+// Same 1 GB cap sb01.js applies to a decompressed archive's declared original size
+// (its MAX_OUTPUT_BYTES), so a crafted header can't force a huge allocation here.
+const uint64_t MAX_OUTPUT_BYTES = 1024ULL * 1024 * 1024;
 void putU16(std::vector<uint8_t>& v, uint16_t x) 
 {
     v.push_back(static_cast<uint8_t>(x & 0xFF));
@@ -274,24 +279,31 @@ HuffmanStatus HuffmanEncoder::decompressBuffer(const uint8_t* data, size_t len, 
         freqSum += freq;
     }
     if (freqSum != originalSize) return HuffmanStatus::SIZE_MISMATCH;
-    if (originalSize == 0) return HuffmanStatus::OK;  
+    if (originalSize == 0) return HuffmanStatus::OK;
+    if (originalSize > MAX_OUTPUT_BYTES) return HuffmanStatus::TOO_LARGE;
 
     size_t payloadBytes = len - tableEnd;
     if (originalSize / 8 > payloadBytes) return HuffmanStatus::TRUNCATED_DATA;
-    out.reserve(static_cast<size_t>(originalSize));
+
+    try {
+        out.reserve(static_cast<size_t>(originalSize));
+    } catch (const std::exception&) {
+        out.clear();
+        return HuffmanStatus::TOO_LARGE;
+    }
 
     buildTree(freqMap);
     if (!root) return HuffmanStatus::CORRUPT_DATA;
 
     HuffmanNode* node = root;
-    for (size_t i = tableEnd; i < len && out.size() < originalSize; ++i) 
+    for (size_t i = tableEnd; i < len && out.size() < originalSize; ++i)
     {
-        for (int b = 7; b >= 0 && out.size() < originalSize; --b) 
+        for (int b = 7; b >= 0 && out.size() < originalSize; --b)
         {
             int bit = (data[i] >> b) & 1;
             node = bit ? node->right : node->left;
             if (!node) { out.clear(); return HuffmanStatus::CORRUPT_DATA; }
-            if (!node->left && !node->right) 
+            if (!node->left && !node->right)
             {
                 out.push_back(node->data);
                 node = root;

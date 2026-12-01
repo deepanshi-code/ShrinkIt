@@ -214,6 +214,51 @@ static int runTests()
 
     failed += !ok;
 
+    // Corrupt-header cases that only show up in a hand-crafted (not just truncated)
+    // archive: a zero frequency, a repeated byte value, and a table claiming more
+    // than 256 distinct byte values. Same checks the browser engine makes in
+    // SB01.readHeader (sb01.js).
+    {
+        vector<uint8_t> zeroFreq = packed;
+        zeroFreq[15] = zeroFreq[16] = zeroFreq[17] = zeroFreq[18] = 0; // first table entry's freq
+        s = dec.decompressBuffer(zeroFreq.data(), zeroFreq.size(), out);
+        ok = (s == HuffmanStatus::CORRUPT_DATA);
+        cout << "[" << (ok ? "PASS" : "FAIL") << "] zero frequency -> " << huffmanStatusToString(s) << "\n";
+        failed += !ok;
+    }
+    {
+        vector<uint8_t> dupByte = packed;
+        dupByte[19] = dupByte[14]; // second table entry's byte value == first entry's
+        s = dec.decompressBuffer(dupByte.data(), dupByte.size(), out);
+        ok = (s == HuffmanStatus::CORRUPT_DATA);
+        cout << "[" << (ok ? "PASS" : "FAIL") << "] duplicate byte value -> " << huffmanStatusToString(s) << "\n";
+        failed += !ok;
+    }
+    {
+        vector<uint8_t> tooManyEntries = packed;
+        tooManyEntries[12] = 0x2C; tooManyEntries[13] = 0x01; // uniqueCount = 300
+        s = dec.decompressBuffer(tooManyEntries.data(), tooManyEntries.size(), out);
+        ok = (s == HuffmanStatus::CORRUPT_DATA);
+        cout << "[" << (ok ? "PASS" : "FAIL") << "] more than 256 entries -> " << huffmanStatusToString(s) << "\n";
+        failed += !ok;
+    }
+
+    // A header claiming an original size over the 1 GB limit must be refused before
+    // any large allocation is attempted, even with a tiny archive on disk.
+    {
+        vector<uint8_t> hugeSize(14 + 5); // HEADER_SIZE (4+8+2) + one ENTRY_SIZE (1+4)
+        const uint32_t overLimit = (1u << 30) + 1; // MAX_OUTPUT_BYTES + 1, fits in uint32_t
+        hugeSize[0] = 'S'; hugeSize[1] = 'B'; hugeSize[2] = '0'; hugeSize[3] = '1';
+        for (int i = 0; i < 8; ++i) hugeSize[4 + i] = static_cast<uint8_t>((static_cast<uint64_t>(overLimit) >> (8 * i)) & 0xFF);
+        hugeSize[12] = 1; hugeSize[13] = 0; // uniqueCount = 1
+        hugeSize[14] = 'A';
+        for (int i = 0; i < 4; ++i) hugeSize[15 + i] = static_cast<uint8_t>((overLimit >> (8 * i)) & 0xFF);
+        s = dec.decompressBuffer(hugeSize.data(), hugeSize.size(), out);
+        ok = (s == HuffmanStatus::TOO_LARGE);
+        cout << "[" << (ok ? "PASS" : "FAIL") << "] archive claiming over 1 GB of output -> " << huffmanStatusToString(s) << "\n";
+        failed += !ok;
+    }
+
     cout << "\n"
          << (failed ? "SOME TESTS FAILED" : "ALL TESTS PASSED")
          << "\n";

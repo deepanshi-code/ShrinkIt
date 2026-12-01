@@ -2,6 +2,7 @@ const http = require('http');
 const os = require('os');
 const { execFile, execFileSync } = require('child_process');
 const { pipeline } = require('stream/promises');
+const { Transform } = require('stream');
 const fs = require('fs');
 const path = require('path');
 
@@ -65,6 +66,24 @@ function sendJson(res, status, obj) {
   res.end(JSON.stringify(obj));
 }
 
+// Enforces MAX_BYTES on bytes actually received, since a client can omit or
+// lie about Content-Length (e.g. chunked transfer-encoding has none at all).
+class ByteLimiter extends Transform {
+  constructor(maxBytes) {
+    super();
+    this.maxBytes = maxBytes;
+    this.total = 0;
+  }
+  _transform(chunk, encoding, callback) {
+    this.total += chunk.length;
+    if (this.total > this.maxBytes) {
+      callback(Object.assign(new Error('Upload exceeds the 1 GB limit'), { tooLarge: true }));
+      return;
+    }
+    callback(null, chunk);
+  }
+}
+
 async function handleApi(req, res, action) {
   if (req.method !== 'POST') return sendText(res, 405, '405 Method Not Allowed');
   if (!backendReady) return sendJson(res, 503, { status: 'BACKEND_UNAVAILABLE', message: 'C++ backend is not built' });
@@ -76,7 +95,7 @@ async function handleApi(req, res, action) {
   const inPath = path.join(dir, 'input.bin');
   const outPath = path.join(dir, 'output.bin');
   try {
-    await pipeline(req, fs.createWriteStream(inPath));
+    await pipeline(req, new ByteLimiter(MAX_BYTES), fs.createWriteStream(inPath));
 
     const run = await runBinary([action, inPath, outPath]);
     if (!run.ok) {
@@ -107,8 +126,9 @@ async function handleApi(req, res, action) {
     res.writeHead(200, headers);
     await pipeline(fs.createReadStream(outPath), res);
   } catch (e) {
-    if (!res.headersSent) sendJson(res, 500, { status: 'UNKNOWN', message: 'Server error while processing the file' });
-    else res.destroy();
+    if (res.headersSent) { res.destroy(); }
+    else if (e && e.tooLarge) sendJson(res, 413, { status: 'TOO_LARGE', message: 'File is larger than the 1 GB limit' });
+    else sendJson(res, 500, { status: 'UNKNOWN', message: 'Server error while processing the file' });
   } finally {
     fs.promises.rm(dir, { recursive: true, force: true }).catch(() => {});
   }

@@ -19,6 +19,23 @@ If `g++` is available on your machine, the server automatically compiles the C++
 
 ---
 
+## ✅ Testing
+
+Two independent test suites exist, one per engine, and both are run on every push by CI (`.github/workflows/ci.yml`):
+
+```
+npm test
+```
+Runs the browser/Node engine's suite (`tests/sb01.test.js`, 19 cases) — golden byte-for-byte compatibility against C++-produced archives, round trips, corrupt-archive rejection, oversized-input handling, and cancellation/progress reporting.
+
+```
+g++ -std=c++11 -O2 -DUSE_DARSH_TREE main1.cpp HuffmanEncodercpp1.cpp minheap.cpp frequency.cpp -o shrinkbyte
+./shrinkbyte test
+```
+Runs the C++ engine's own suite (16 cases) covering the same edge cases — empty/single-byte input, corrupt headers, oversized archives, and the CLI's round-trip verification.
+
+---
+
 ## 🌿 Branches
 
 **`main` is the actively maintained, canonical branch** — it's what's deployed and what both the CLI and web app are built from. The individual branches (`Darsh`, `Avika`, `Aayushe`, `deepanshi`) preserve each member's original, independent development history and are not kept in sync with `main` after their work was merged in.

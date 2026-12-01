@@ -1,0 +1,14 @@
+{
+  "name": "shrinkbyte",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lossless file compression and decompression using Huffman Coding",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/sb01.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

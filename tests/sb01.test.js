@@ -183,3 +183,53 @@ test('progress is reported in phase order and reaches the total', async () => {
     assert.strictEqual(last.done, last.total, phase);
   }
 });
+
+// readHeader() and buildTree() are exported for the Huffman tree visualization
+// (app.js), which rebuilds the tree straight from an archive's own frequency
+// table rather than re-implementing tree-building itself.
+test('readHeader reports the same distinct-byte count and frequencies the archive was built from', async () => {
+  const data = read('example_code.c');
+  const packed = await SB01.compress(new Blob([data]));
+  const header = await SB01.readHeader(packed.blob);
+
+  assert.strictEqual(header.originalSize, data.length);
+  assert.strictEqual(header.distinct, packed.distinctBytes);
+
+  const expectedCounts = new Array(256).fill(0);
+  for (const byte of data) expectedCounts[byte]++;
+  for (let b = 0; b < 256; b++) assert.strictEqual(header.counts[b], expectedCounts[b], `byte ${b}`);
+});
+
+test('buildTree returns null for an all-zero frequency table (nothing to visualize)', () => {
+  assert.strictEqual(SB01.buildTree(new Float64Array(256)), null);
+});
+
+test('buildTree on a single distinct byte hangs it under a root with code "0"', () => {
+  const counts = new Float64Array(256);
+  counts[0x41] = 7; // 'A'
+  const tree = SB01.buildTree(counts);
+  assert.strictEqual(tree.distinct, 1);
+  assert.strictEqual(tree.symbol[tree.left[tree.root]], 0x41);
+  assert.strictEqual(tree.right[tree.root], -1);
+});
+
+test('buildTree assigns shorter codes to more frequent bytes', () => {
+  const counts = new Float64Array(256);
+  counts[0x41] = 100; // 'A': most frequent
+  counts[0x42] = 10;  // 'B'
+  counts[0x43] = 1;   // 'C': least frequent
+  const tree = SB01.buildTree(counts);
+
+  function depthOf(symbol) {
+    function walk(n, depth) {
+      if (tree.left[n] < 0 && tree.right[n] < 0) return tree.symbol[n] === symbol ? depth : -1;
+      const l = tree.left[n] >= 0 ? walk(tree.left[n], depth + 1) : -1;
+      if (l >= 0) return l;
+      return tree.right[n] >= 0 ? walk(tree.right[n], depth + 1) : -1;
+    }
+    return walk(tree.root, 0);
+  }
+
+  assert.ok(depthOf(0x41) <= depthOf(0x42));
+  assert.ok(depthOf(0x42) <= depthOf(0x43));
+});
