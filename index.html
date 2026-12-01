@@ -341,6 +341,35 @@
               </div>
             </div>
 
+            <!-- HUFFMAN TREE VISUALIZATION (rebuilt from the archive's own frequency table) -->
+            <div id="huffmanTreeCard" class="huffman-tree-card hidden">
+              <div class="huffman-tree-header">
+                <div class="huffman-tree-title-wrap">
+                  <svg class="huffman-tree-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="4" r="2"></circle>
+                    <circle cx="6" cy="12" r="2"></circle>
+                    <circle cx="18" cy="12" r="2"></circle>
+                    <circle cx="3" cy="20" r="1.6"></circle>
+                    <circle cx="9" cy="20" r="1.6"></circle>
+                    <circle cx="15" cy="20" r="1.6"></circle>
+                    <circle cx="21" cy="20" r="1.6"></circle>
+                    <line x1="12" y1="6" x2="6" y2="10"></line>
+                    <line x1="12" y1="6" x2="18" y2="10"></line>
+                    <line x1="6" y1="14" x2="3" y2="18.5"></line>
+                    <line x1="6" y1="14" x2="9" y2="18.5"></line>
+                    <line x1="18" y1="14" x2="15" y2="18.5"></line>
+                    <line x1="18" y1="14" x2="21" y2="18.5"></line>
+                  </svg>
+                  <div>
+                    <div class="huffman-tree-title">Huffman Tree</div>
+                    <div class="huffman-tree-sub" id="huffmanTreeSub">Rebuilt from this archive's own frequency table</div>
+                  </div>
+                </div>
+                <button type="button" id="btnToggleHuffmanTree" class="terminal-toggle" aria-controls="huffmanTreeViz" aria-expanded="true">Collapse</button>
+              </div>
+              <div id="huffmanTreeViz" class="huffman-tree-viz" role="img" aria-label="Huffman tree diagram"></div>
+            </div>
+
             <!-- Download CTA Action Area -->
             <div class="download-box">
               <div class="download-info">

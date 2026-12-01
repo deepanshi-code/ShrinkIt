@@ -499,7 +499,11 @@
     STATUS_MESSAGES,
     SB01Error,
     MAX_INPUT_BYTES,
-    CHUNK_SIZE
+    CHUNK_SIZE,
+    // Exposed so the UI can rebuild and visualize the Huffman tree from an
+    // archive's own frequency table, without re-implementing tree-building.
+    readHeader,
+    buildTree
   };
 
   if (typeof module !== 'undefined' && module.exports) {

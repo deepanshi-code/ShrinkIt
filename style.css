@@ -655,6 +655,99 @@ html {
   font-style: italic;
 }
 
+/* Huffman Tree Visualization (rebuilt client-side from the archive's own frequency table) */
+.huffman-tree-card {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 18px 22px;
+  margin: 20px 0;
+  animation: slideDown 0.3s ease-out;
+}
+
+.huffman-tree-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.huffman-tree-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.huffman-tree-icon {
+  width: 22px;
+  height: 22px;
+  color: var(--accent-text);
+  flex-shrink: 0;
+}
+
+.huffman-tree-title {
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.huffman-tree-sub {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  margin-top: 1px;
+}
+
+.huffman-tree-viz {
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-radius: var(--radius-sm);
+  background: rgba(10, 16, 30, 0.5);
+  padding: 10px 6px;
+}
+
+.huffman-tree-viz svg {
+  display: block;
+}
+
+.tree-edge {
+  stroke: var(--border-subtle);
+  stroke-width: 1.5;
+}
+
+.tree-bit-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--text-dim);
+  text-anchor: middle;
+}
+
+.tree-node-internal {
+  fill: rgba(255, 255, 255, 0.06);
+  stroke: var(--border-subtle);
+  stroke-width: 1;
+}
+
+.tree-node-leaf {
+  fill: var(--cyan-glow);
+  stroke: var(--cyan-primary);
+  stroke-width: 1.5;
+}
+
+.tree-leaf-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--text-main);
+  text-anchor: middle;
+}
+
+.tree-code-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  fill: var(--emerald-primary);
+  text-anchor: middle;
+}
+
 /* Mode Switcher Bar (Always accessible) */
 .mode-switcher-bar {
   display: flex;

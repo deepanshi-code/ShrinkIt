@@ -58,6 +58,12 @@ const byteHistogramSub = document.getElementById('byteHistogramSub');
 const byteHistogramBars = document.getElementById('byteHistogramBars');
 const btnToggleHistogram = document.getElementById('btnToggleHistogram');
 
+// Huffman Tree Visualization
+const huffmanTreeCard = document.getElementById('huffmanTreeCard');
+const huffmanTreeSub = document.getElementById('huffmanTreeSub');
+const huffmanTreeViz = document.getElementById('huffmanTreeViz');
+const btnToggleHuffmanTree = document.getElementById('btnToggleHuffmanTree');
+
 // Mode Switcher Bar
 const modeSwitcherBar = document.getElementById('modeSwitcherBar');
 const modeStatusText = document.getElementById('modeStatusText');
@@ -217,6 +223,13 @@ function setupUploadListeners() {
     byteHistogramBars.style.display = collapse ? 'none' : 'flex';
     btnToggleHistogram.textContent = collapse ? 'Expand' : 'Collapse';
     btnToggleHistogram.setAttribute('aria-expanded', String(!collapse));
+  });
+
+  btnToggleHuffmanTree.addEventListener('click', () => {
+    const collapse = huffmanTreeViz.style.display !== 'none';
+    huffmanTreeViz.style.display = collapse ? 'none' : 'block';
+    btnToggleHuffmanTree.textContent = collapse ? 'Expand' : 'Collapse';
+    btnToggleHuffmanTree.setAttribute('aria-expanded', String(!collapse));
   });
 }
 
@@ -580,6 +593,7 @@ async function startExecutionPipeline() {
     }
 
     showResultsCard(isCompress);
+    renderHuffmanTree(isCompress, file);
   } catch (err) {
     if (run !== activeRun) return; // cancelled: resetAll already cleaned up
     showPipelineError(err, isCompress);
@@ -911,6 +925,104 @@ function showResultsCard(isCompress) {
   resultsSection.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
 }
 
+// ==========================================================================
+// HUFFMAN TREE VISUALIZATION
+// Rebuilt entirely client-side from the archive's own frequency table — the
+// same deterministic rebuild the real decompressor performs — so this works
+// whether the C++ backend or the JS engine actually did the compression.
+// ==========================================================================
+async function renderHuffmanTree(isCompress, originalFile) {
+  try {
+    // The "archive" to read the frequency table from: for compress, it's the
+    // freshly-written output; for decompress, it's the original input file.
+    const archiveBlob = isCompress ? appState.processedBlob : originalFile;
+    const header = await SB01.readHeader(archiveBlob);
+    const tree = SB01.buildTree(header.counts);
+
+    if (!tree) {
+      // Empty file: nothing to build a tree from.
+      huffmanTreeCard.classList.add('hidden');
+      return;
+    }
+
+    huffmanTreeSub.textContent =
+      `${tree.distinct} distinct byte value${tree.distinct === 1 ? '' : 's'} — rebuilt from this archive's own frequency table`;
+    huffmanTreeViz.innerHTML = buildTreeSVG(tree);
+    huffmanTreeViz.style.display = 'block';
+    btnToggleHuffmanTree.textContent = 'Collapse';
+    btnToggleHuffmanTree.setAttribute('aria-expanded', 'true');
+    huffmanTreeCard.classList.remove('hidden');
+  } catch (err) {
+    // Visualization is a bonus on top of the real result, never let it break
+    // or hide a successful compression/decompression.
+    huffmanTreeCard.classList.add('hidden');
+    logToConsole(`[INFO] Could not render the Huffman tree: ${err.message}`, 'info');
+  }
+}
+
+// Lays out a Huffman tree (as returned by SB01.buildTree) as an inline SVG:
+// leaves positioned left-to-right by traversal order, depth increasing
+// downward, each edge labeled with its bit, each leaf labeled with its byte
+// and the actual generated code.
+function buildTreeSVG(tree) {
+  const { root, left, right, symbol } = tree;
+  const LEAF_SPACING = 48;
+  const LEVEL_HEIGHT = 58;
+  const PAD = 24;
+  const NODE_R = 14;
+
+  const nodes = [];
+  const edges = [];
+  let nextLeafX = 0;
+  let maxDepth = 0;
+
+  function visit(n, depth, code) {
+    maxDepth = Math.max(maxDepth, depth);
+    const isLeaf = left[n] < 0 && right[n] < 0;
+    if (isLeaf) {
+      const x = nextLeafX++;
+      nodes.push({ x, depth, isLeaf: true, symbol: symbol[n], code: code || '0' });
+      return x;
+    }
+    const kids = [];
+    if (left[n] >= 0) kids.push({ bit: 0, x: visit(left[n], depth + 1, code + '0') });
+    if (right[n] >= 0) kids.push({ bit: 1, x: visit(right[n], depth + 1, code + '1') });
+    const x = kids.reduce((s, k) => s + k.x, 0) / kids.length;
+    nodes.push({ x, depth, isLeaf: false });
+    for (const k of kids) edges.push({ x1: x, y1: depth, x2: k.x, y2: depth + 1, bit: k.bit });
+    return x;
+  }
+  visit(root, 0, '');
+
+  const width = Math.max(1, nextLeafX - 1) * LEAF_SPACING + PAD * 2 + NODE_R * 2;
+  const height = (maxDepth + 1) * LEVEL_HEIGHT + PAD * 2 + 32; // room for labels below the deepest leaves
+  const px = x => x * LEAF_SPACING + PAD + NODE_R;
+  const py = depth => depth * LEVEL_HEIGHT + PAD;
+
+  let svg = `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">`;
+
+  for (const e of edges) {
+    const x1 = px(e.x1), y1 = py(e.y1), x2 = px(e.x2), y2 = py(e.y2);
+    svg += `<line class="tree-edge" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"></line>`;
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    svg += `<text class="tree-bit-label" x="${mx + (e.bit === 0 ? -7 : 7)}" y="${my - 4}">${e.bit}</text>`;
+  }
+
+  for (const n of nodes) {
+    const cx = px(n.x), cy = py(n.depth);
+    if (n.isLeaf) {
+      svg += `<circle class="tree-node-leaf" cx="${cx}" cy="${cy}" r="${NODE_R}"></circle>`;
+      svg += `<text class="tree-leaf-label" x="${cx}" y="${cy + NODE_R + 13}">${escapeHtml(formatByteLabel(n.symbol))}</text>`;
+      svg += `<text class="tree-code-label" x="${cx}" y="${cy + NODE_R + 25}">${n.code}</text>`;
+    } else {
+      svg += `<circle class="tree-node-internal" cx="${cx}" cy="${cy}" r="${NODE_R * 0.5}"></circle>`;
+    }
+  }
+
+  svg += '</svg>';
+  return svg;
+}
+
 // Trigger Local Download (100% Client-Side In-Memory)
 function triggerLocalDownload() {
   if (!appState.processedBlob || !appState.outputFileName) {
@@ -953,6 +1065,8 @@ function resetAll() {
   fileDetailsCard.classList.add('hidden');
   byteHistogramCard.classList.add('hidden');
   byteHistogramBars.replaceChildren();
+  huffmanTreeCard.classList.add('hidden');
+  huffmanTreeViz.replaceChildren();
   modeSwitcherBar.classList.add('hidden');
   ctaContainer.classList.add('hidden');
   progressSection.classList.add('hidden');
