@@ -182,6 +182,6 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`ShrinkByte Dev Server running at http://localhost:${PORT}`);
+  console.log(`ShrinkIt Dev Server running at http://localhost:${PORT}`);
   console.log(backendReady ? 'Engine: C++ backend' : 'Engine: browser (JS) codec only');
 });

@@ -375,7 +375,7 @@ async function renderByteHistogram(file) {
   } catch (err) {
     if (scanId !== histogramScanId) return;
     byteHistogramSub.textContent = 'Could not read the file for the preview.';
-    logToConsole(`[Histogram] Could not read "${file.name}": ${err.message}`, 'error');
+    logToConsole(`Histogram: could not read "${file.name}": ${err.message}`, 'error');
     return;
   }
   if (scanId !== histogramScanId) return;
@@ -420,7 +420,7 @@ async function renderByteHistogram(file) {
     byteHistogramBars.appendChild(row);
   });
 
-  logToConsole(`[Histogram] Scanned ${bytes.length.toLocaleString()} bytes — ${distinctBytes} distinct values found.`, 'info');
+  logToConsole(`Histogram: scanned ${bytes.length.toLocaleString()} bytes — ${distinctBytes} distinct values found.`, 'info');
 }
 
 function formatByteLabel(byteValue) {
@@ -536,7 +536,7 @@ async function startExecutionPipeline() {
   // Only .shrink / .sb archives can be decompressed
   if (!isCompress && !isArchiveFile(file)) {
     showToast('Only .shrink or .sb archives can be decompressed.', 'error');
-    logToConsole(`[ERROR] Decompression aborted: "${file.name}" is not a .shrink or .sb archive.`, 'error');
+    logToConsole(`Decompression aborted: "${file.name}" is not a .shrink or .sb archive.`, 'error');
     return;
   }
 
@@ -560,7 +560,7 @@ async function startExecutionPipeline() {
 
   const tracker = createProgressTracker(isCompress);
   const startTime = performance.now();
-  logToConsole(`[Start] ${isCompress ? 'Compressing' : 'Decompressing'} "${file.name}" (${formatBytes(file.size)}) using the ShrinkByte engine.`, 'info');
+  logToConsole(`Started ${isCompress ? 'compressing' : 'decompressing'} "${file.name}" (${formatBytes(file.size)}).`, 'info');
 
   try {
     const result = await runCodec(run, isCompress ? 'compress' : 'decompress', file, (p) => {
@@ -579,9 +579,9 @@ async function startExecutionPipeline() {
     appState.outputFileName = isCompress ? compressedName(file.name) : restoredName(file.name);
 
     if (isCompress) {
-      logToConsole(`[Done] ${formatBytes(file.size)} → ${formatBytes(result.outputSize)} (${result.distinctBytes} distinct byte values). Round-trip check passed.`, 'success');
+      logToConsole(`Done: ${formatBytes(file.size)} → ${formatBytes(result.outputSize)} (${result.distinctBytes} distinct byte values). Round-trip check passed.`, 'success');
     } else {
-      logToConsole(`[Done] Restored ${formatBytes(result.outputSize)}; size matches the SB01 header.`, 'success');
+      logToConsole(`Done: restored ${formatBytes(result.outputSize)}; size matches the SB01 header.`, 'success');
     }
 
     showResultsCard(isCompress);
@@ -829,7 +829,7 @@ function showPipelineError(err, isCompress) {
   uploadStateBadge.className = 'state-pill failed';
   processSubTitle.textContent = `Stopped: ${message}`;
   [mileStep1, mileStep2, mileStep3, mileStep4].forEach(chip => chip.classList.remove('active'));
-  logToConsole(`[ERROR] ${isCompress ? 'Compression' : 'Decompression'} failed: ${message}`, 'error');
+  logToConsole(`${isCompress ? 'Compression' : 'Decompression'} failed: ${message}`, 'error');
   showToast(`${isCompress ? 'Compression' : 'Decompression'} failed: ${message}`, 'error');
 
   // Let the user try again or pick another mode
@@ -948,7 +948,7 @@ async function renderHuffmanTree(isCompress, originalFile) {
     // Visualization is a bonus on top of the real result, never let it break
     // or hide a successful compression/decompression.
     huffmanTreeCard.classList.add('hidden');
-    logToConsole(`[INFO] Could not render the Huffman tree: ${err.message}`, 'info');
+    logToConsole(`Could not render the Huffman tree: ${err.message}`, 'info');
   }
 }
 
@@ -1109,13 +1109,10 @@ function logToConsole(message, type = 'info') {
   line.className = 'log-line';
 
   const d = new Date();
-  const timeStr = `[${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}.${String(Math.floor(d.getMilliseconds() / 10)).padStart(2, '0')}]`;
+  const timeStr = `${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}.${String(Math.floor(d.getMilliseconds() / 10)).padStart(2, '0')}`;
+  const dotClass = type === 'success' ? 'log-success' : type === 'error' ? 'log-error' : 'log-info';
 
-  let typeSpan = `<span class="log-info">[INFO]</span>`;
-  if (type === 'success') typeSpan = `<span class="log-success">[SUCCESS]</span>`;
-  if (type === 'error') typeSpan = `<span class="log-error">[ERROR]</span>`;
-
-  line.innerHTML = `<span class="log-time">${timeStr}</span> ${typeSpan} ${escapeHtml(message)}`;
+  line.innerHTML = `<span class="log-dot ${dotClass}"></span><span class="log-time">${timeStr}</span><span class="log-message">${escapeHtml(message)}</span>`;
   terminalConsole.appendChild(line);
   terminalConsole.scrollTop = terminalConsole.scrollHeight;
 }

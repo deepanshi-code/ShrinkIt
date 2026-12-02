@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ShrinkByte — Lossless File Compression & Decompression (Huffman Coding)</title>
-  <meta name="description" content="ShrinkByte: Lossless file compression and decompression using Huffman Coding. 100% client-side, zero data retention, and instant local processing.">
+  <title>ShrinkIt — Lossless File Compression & Decompression (Huffman Coding)</title>
+  <meta name="description" content="ShrinkIt: Lossless file compression and decompression using Huffman Coding. 100% client-side, zero data retention, and instant local processing.">
   
   <!-- Modern Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,7 +30,7 @@
           </svg>
         </div>
         <div class="brand-text">
-          <div class="brand-title">Shrink<span class="gradient-text">Byte</span></div>
+          <div class="brand-title">Shrink<span class="gradient-text">It</span></div>
           <div class="brand-tag">Lossless Huffman Engine</div>
         </div>
       </div>
@@ -84,7 +84,7 @@
             <span class="chip-ext">.txt</span> Text File
           </button>
           <button class="sample-chip" data-sample="proposal_text.txt.shrink">
-            <span class="chip-ext">.shrink</span> ShrinkByte Archive
+            <span class="chip-ext">.shrink</span> ShrinkIt Archive
           </button>
           <button class="sample-chip" data-sample="example_code.c.sb">
             <span class="chip-ext">.sb</span> C++ CLI Archive
@@ -177,10 +177,10 @@
           </div>
           <div class="mode-pill-toggle">
             <button type="button" id="btnToggleCompress" class="mode-pill-btn active" aria-pressed="true">
-              ⚡ Compress
+              Compress
             </button>
             <button type="button" id="btnToggleDecompress" class="mode-pill-btn" aria-pressed="false">
-              🔓 Decompress
+              Decompress
             </button>
           </div>
         </div>
@@ -200,7 +200,7 @@
             </span>
           </button>
           <div class="cta-note">
-            <span>🔒 Secure client-side execution</span> • <span>No data transmitted</span>
+            <span>Secure client-side execution</span> • <span>No data transmitted</span>
           </div>
         </div>
 
@@ -272,19 +272,14 @@
               </div>
             </div>
 
-            <!-- Terminal / Execution Log Box -->
+            <!-- Activity Log -->
             <div class="terminal-log-wrapper">
               <div class="terminal-header">
-                <div class="terminal-dots">
-                  <span class="terminal-dot red"></span>
-                  <span class="terminal-dot yellow"></span>
-                  <span class="terminal-dot green"></span>
-                </div>
-                <div class="terminal-title">ShrinkByte Execution Console (Byte-Level Stream)</div>
+                <div class="terminal-title">Activity Log</div>
                 <button type="button" id="btnToggleTerminal" class="terminal-toggle" aria-controls="terminalConsole" aria-expanded="true">Collapse</button>
               </div>
-              <div id="terminalConsole" class="terminal-console" role="region" aria-label="Execution console" tabindex="0">
-                <div class="log-line"><span class="log-time">[00:00.00]</span> <span class="log-info">[INFO]</span> Engine ready. Awaiting file input...</div>
+              <div id="terminalConsole" class="terminal-console" role="region" aria-label="Activity log" tabindex="0">
+                <div class="log-line"><span class="log-dot log-info"></span><span class="log-time">00:00.00</span><span class="log-message">Engine ready. Awaiting file input...</span></div>
               </div>
             </div>
           </div>
@@ -417,7 +412,7 @@
       <!-- SYSTEM ARCHITECTURE DIAGRAM (From Proposal Report Diagram 1) -->
       <section class="architecture-section">
         <div class="section-header">
-          <h2 class="section-title">ShrinkByte System Architecture</h2>
+          <h2 class="section-title">ShrinkIt System Architecture</h2>
           <p class="section-desc">Based on DSCPP-III-2026-T220 High-Level Pipeline Diagram</p>
         </div>
 
@@ -510,7 +505,7 @@
   <dialog id="archModal" class="modal-dialog" aria-labelledby="archModalTitle">
     <div class="modal-card modal-large">
       <div class="modal-header">
-        <h3 class="modal-title" id="archModalTitle">ShrinkByte High-Level System Architecture</h3>
+        <h3 class="modal-title" id="archModalTitle">ShrinkIt High-Level System Architecture</h3>
         <button type="button" id="btnCloseArchModal" class="btn-icon" aria-label="Close architecture details">✕</button>
       </div>
       <div class="modal-body">
@@ -550,7 +545,7 @@
 
   <footer class="app-footer">
     <div class="container footer-content">
-      <div>ShrinkByte © 2026 • DSCPP-III-2026-T220 Project</div>
+      <div>ShrinkIt © 2026 • DSCPP-III-2026-T220 Project</div>
       <div class="footer-note">Client-Side File Management & UI/UX</div>
     </div>
   </footer>
