@@ -233,3 +233,24 @@ test('buildTree assigns shorter codes to more frequent bytes', () => {
   assert.ok(depthOf(0x41) <= depthOf(0x42));
   assert.ok(depthOf(0x42) <= depthOf(0x43));
 });
+
+test('buildCodes yields a prefix-free code whose concatenation is the archive bitstream', async () => {
+  const data = read('example_code.c');
+  const packed = await SB01.compress(new Blob([data]));
+  const header = await SB01.readHeader(packed.blob);
+  const codes = SB01.buildCodes(SB01.buildTree(header.counts));
+
+  const present = [];
+  for (let b = 0; b < 256; b++) if (header.counts[b] > 0) present.push(codes.bits[b].join(''));
+  for (const a of present) {
+    for (const b of present) {
+      if (a !== b) assert.ok(!b.startsWith(a), `${a} is a prefix of ${b}`);
+    }
+  }
+
+  // The first 40 symbols' codes must equal the first bits of the real payload
+  const expected = Array.from(data.subarray(0, 40), b => codes.bits[b].join('')).join('');
+  const archive = await bytesOf(packed.blob);
+  const payloadBits = Array.from(archive.subarray(header.tableEnd), b => b.toString(2).padStart(8, '0')).join('');
+  assert.strictEqual(payloadBits.slice(0, expected.length), expected);
+});

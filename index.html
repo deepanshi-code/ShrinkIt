@@ -36,10 +36,6 @@
       </div>
 
       <div class="header-badges">
-        <span class="badge badge-accent">
-          <span class="pulse-dot"></span>
-          DSCPP-III-2026-T220
-        </span>
         <span class="badge badge-privacy">
           <svg class="badge-icon" viewBox="0 0 20 20" fill="currentColor">
             <path fill-rule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clip-rule="evenodd"/>
@@ -330,33 +326,78 @@
               </div>
             </div>
 
-            <!-- HUFFMAN TREE VISUALIZATION (rebuilt from the archive's own frequency table) -->
-            <div id="huffmanTreeCard" class="huffman-tree-card hidden">
-              <div class="huffman-tree-header">
-                <div class="huffman-tree-title-wrap">
-                  <svg class="huffman-tree-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="4" r="2"></circle>
-                    <circle cx="6" cy="12" r="2"></circle>
-                    <circle cx="18" cy="12" r="2"></circle>
-                    <circle cx="3" cy="20" r="1.6"></circle>
-                    <circle cx="9" cy="20" r="1.6"></circle>
-                    <circle cx="15" cy="20" r="1.6"></circle>
-                    <circle cx="21" cy="20" r="1.6"></circle>
-                    <line x1="12" y1="6" x2="6" y2="10"></line>
-                    <line x1="12" y1="6" x2="18" y2="10"></line>
-                    <line x1="6" y1="14" x2="3" y2="18.5"></line>
-                    <line x1="6" y1="14" x2="9" y2="18.5"></line>
-                    <line x1="18" y1="14" x2="15" y2="18.5"></line>
-                    <line x1="18" y1="14" x2="21" y2="18.5"></line>
-                  </svg>
-                  <div>
-                    <div class="huffman-tree-title">Huffman Tree</div>
-                    <div class="huffman-tree-sub" id="huffmanTreeSub">Rebuilt from this archive's own frequency table</div>
+            <!-- HOW IT WORKED: step-by-step view built from this run's real input and archive -->
+            <div id="workingSection" class="working-section hidden">
+              <div class="working-intro">
+                <h4 class="working-title">How it worked</h4>
+                <p class="working-sub">Every value below is read from this run's actual input and archive, not a sample.</p>
+              </div>
+
+              <div class="huffman-tree-card working-step">
+                <div class="huffman-tree-header">
+                  <div class="huffman-tree-title-wrap">
+                    <span class="step-badge">1</span>
+                    <div>
+                      <div class="huffman-tree-title" id="wtInputTitle">Original data</div>
+                      <div class="huffman-tree-sub" id="wtInputSub"></div>
+                    </div>
                   </div>
                 </div>
-                <button type="button" id="btnToggleHuffmanTree" class="terminal-toggle" aria-controls="huffmanTreeViz" aria-expanded="true">Collapse</button>
+                <div id="wtInputBody"></div>
               </div>
-              <div id="huffmanTreeViz" class="huffman-tree-viz" role="img" aria-label="Huffman tree diagram"></div>
+
+              <div class="huffman-tree-card working-step">
+                <div class="huffman-tree-header">
+                  <div class="huffman-tree-title-wrap">
+                    <span class="step-badge">2</span>
+                    <div>
+                      <div class="huffman-tree-title">Frequency &amp; code table</div>
+                      <div class="huffman-tree-sub" id="wtCodesSub"></div>
+                    </div>
+                  </div>
+                </div>
+                <div id="wtCodesBody"></div>
+              </div>
+
+              <div id="huffmanTreeCard" class="huffman-tree-card working-step">
+                <div class="huffman-tree-header">
+                  <div class="huffman-tree-title-wrap">
+                    <span class="step-badge">3</span>
+                    <div>
+                      <div class="huffman-tree-title">Huffman tree</div>
+                      <div class="huffman-tree-sub" id="huffmanTreeSub">Rebuilt from this archive's own frequency table</div>
+                    </div>
+                  </div>
+                  <button type="button" id="btnToggleHuffmanTree" class="terminal-toggle" aria-controls="huffmanTreeViz" aria-expanded="true">Collapse</button>
+                </div>
+                <div id="huffmanTreeViz" class="huffman-tree-viz" role="img" aria-label="Huffman tree diagram"></div>
+              </div>
+
+              <div class="huffman-tree-card working-step">
+                <div class="huffman-tree-header">
+                  <div class="huffman-tree-title-wrap">
+                    <span class="step-badge">4</span>
+                    <div>
+                      <div class="huffman-tree-title" id="wtWalkTitle">Encoding</div>
+                      <div class="huffman-tree-sub" id="wtWalkSub"></div>
+                    </div>
+                  </div>
+                </div>
+                <div id="wtWalkBody"></div>
+              </div>
+
+              <div class="huffman-tree-card working-step">
+                <div class="huffman-tree-header">
+                  <div class="huffman-tree-title-wrap">
+                    <span class="step-badge">5</span>
+                    <div>
+                      <div class="huffman-tree-title" id="wtOutputTitle">Compressed archive</div>
+                      <div class="huffman-tree-sub" id="wtOutputSub"></div>
+                    </div>
+                  </div>
+                </div>
+                <div id="wtOutputBody"></div>
+              </div>
             </div>
 
             <!-- Download CTA Action Area -->
@@ -413,7 +454,7 @@
       <section class="architecture-section">
         <div class="section-header">
           <h2 class="section-title">ShrinkIt System Architecture</h2>
-          <p class="section-desc">Based on DSCPP-III-2026-T220 High-Level Pipeline Diagram</p>
+          <p class="section-desc">How a file moves through the Huffman pipeline, end to end</p>
         </div>
 
         <div class="pipeline-container" role="region" aria-label="Architecture pipeline (scrolls sideways)" tabindex="0">
@@ -545,7 +586,7 @@
 
   <footer class="app-footer">
     <div class="container footer-content">
-      <div>ShrinkIt © 2026 • DSCPP-III-2026-T220 Project</div>
+      <div>ShrinkIt © 2026</div>
       <div class="footer-note">Client-Side File Management & UI/UX</div>
     </div>
   </footer>

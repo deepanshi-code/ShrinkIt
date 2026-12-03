@@ -500,10 +500,11 @@
     SB01Error,
     MAX_INPUT_BYTES,
     CHUNK_SIZE,
-    // Exposed so the UI can rebuild and visualize the Huffman tree from an
-    // archive's own frequency table, without re-implementing tree-building.
+    // Exposed so the UI can rebuild and show the tree and code table from an
+    // archive's own frequency table, using exactly what the encoder uses.
     readHeader,
-    buildTree
+    buildTree,
+    buildCodes
   };
 
   if (typeof module !== 'undefined' && module.exports) {

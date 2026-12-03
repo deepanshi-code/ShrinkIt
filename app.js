@@ -58,8 +58,19 @@ const byteHistogramSub = document.getElementById('byteHistogramSub');
 const byteHistogramBars = document.getElementById('byteHistogramBars');
 const btnToggleHistogram = document.getElementById('btnToggleHistogram');
 
-// Huffman Tree Visualization
-const huffmanTreeCard = document.getElementById('huffmanTreeCard');
+// "How it worked" walkthrough (step 3 is the Huffman tree)
+const workingSection = document.getElementById('workingSection');
+const wtInputTitle = document.getElementById('wtInputTitle');
+const wtInputSub = document.getElementById('wtInputSub');
+const wtInputBody = document.getElementById('wtInputBody');
+const wtCodesSub = document.getElementById('wtCodesSub');
+const wtCodesBody = document.getElementById('wtCodesBody');
+const wtWalkTitle = document.getElementById('wtWalkTitle');
+const wtWalkSub = document.getElementById('wtWalkSub');
+const wtWalkBody = document.getElementById('wtWalkBody');
+const wtOutputTitle = document.getElementById('wtOutputTitle');
+const wtOutputSub = document.getElementById('wtOutputSub');
+const wtOutputBody = document.getElementById('wtOutputBody');
 const huffmanTreeSub = document.getElementById('huffmanTreeSub');
 const huffmanTreeViz = document.getElementById('huffmanTreeViz');
 const btnToggleHuffmanTree = document.getElementById('btnToggleHuffmanTree');
@@ -228,6 +239,16 @@ function setupUploadListeners() {
     btnToggleHuffmanTree.textContent = collapse ? 'Expand' : 'Collapse';
     btnToggleHuffmanTree.setAttribute('aria-expanded', String(!collapse));
   });
+
+  // Hovering a symbol in the encoding walk highlights its bits, and vice versa
+  wtWalkBody.addEventListener('mouseover', (e) => setWalkHighlight(e.target.closest('[data-sym]')));
+  wtWalkBody.addEventListener('mouseleave', () => setWalkHighlight(null));
+}
+
+function setWalkHighlight(el) {
+  wtWalkBody.querySelectorAll('.hl').forEach(n => n.classList.remove('hl'));
+  if (!el) return;
+  wtWalkBody.querySelectorAll(`[data-sym="${el.dataset.sym}"]`).forEach(n => n.classList.add('hl'));
 }
 
 // Setup Quick Sample Files
@@ -585,7 +606,7 @@ async function startExecutionPipeline() {
     }
 
     showResultsCard(isCompress);
-    renderHuffmanTree(isCompress, file);
+    renderWorking(isCompress, file);
   } catch (err) {
     if (run !== activeRun) return; // cancelled: resetAll already cleaned up
     showPipelineError(err, isCompress);
@@ -918,38 +939,228 @@ function showResultsCard(isCompress) {
 }
 
 // ==========================================================================
-// HUFFMAN TREE VISUALIZATION
-// Rebuilt entirely client-side from the archive's own frequency table — the
-// same deterministic rebuild the real decompressor performs — so this works
-// whether the C++ backend or the JS engine actually did the compression.
+// HOW IT WORKED
+// Built client-side from this run's real input and archive: the code table
+// and tree come from the archive's own frequency table (the same rebuild the
+// decompressor does), and the bitstream bytes shown are read from the archive
+// file itself. Works whether the C++ backend or the JS engine did the work.
+// All reads are small slices, so this stays cheap even for 1 GB files.
 // ==========================================================================
-async function renderHuffmanTree(isCompress, originalFile) {
+const PREVIEW_BYTES = 320;
+const WALK_SYMBOLS = 24;
+
+async function renderWorking(isCompress, inputFile) {
   try {
-    // The "archive" to read the frequency table from: for compress, it's the
-    // freshly-written output; for decompress, it's the original input file.
-    const archiveBlob = isCompress ? appState.processedBlob : originalFile;
+    const archiveBlob = isCompress ? appState.processedBlob : inputFile;
+    const originalBlob = isCompress ? inputFile : appState.processedBlob;
     const header = await SB01.readHeader(archiveBlob);
     const tree = SB01.buildTree(header.counts);
-
     if (!tree) {
-      // Empty file: nothing to build a tree from.
-      huffmanTreeCard.classList.add('hidden');
+      workingSection.classList.add('hidden');
       return;
     }
+    const codes = SB01.buildCodes(tree);
+
+    const preview = await readBytes(originalBlob, 0, PREVIEW_BYTES);
+    const walk = preview.subarray(0, WALK_SYMBOLS);
+    let walkBits = 0;
+    for (const b of walk) walkBits += codes.length[b];
+    const payload = await readBytes(archiveBlob, header.tableEnd, header.tableEnd + Math.ceil(walkBits / 8));
+    const headerBytes = await readBytes(archiveBlob, 0, header.tableEnd);
+
+    const dataView = renderDataPreview(preview, header.originalSize);
+    const archiveView = renderArchiveView(headerBytes, header, archiveBlob.size);
+
+    wtInputTitle.textContent = isCompress ? 'Original data' : 'Compressed archive (SB01)';
+    wtOutputTitle.textContent = isCompress ? 'Compressed archive (SB01)' : 'Restored data';
+    wtInputSub.textContent = isCompress ? dataView.caption : archiveView.caption;
+    wtOutputSub.textContent = isCompress ? archiveView.caption : dataView.caption;
+    wtInputBody.innerHTML = isCompress ? dataView.html : archiveView.html;
+    wtOutputBody.innerHTML = isCompress ? archiveView.html : dataView.html;
+
+    wtCodesSub.textContent = isCompress
+      ? 'Every byte value was counted. Frequent bytes get short codes, rare bytes get long ones.'
+      : 'Read straight from the archive header, so the decoder rebuilds exactly the tree the encoder used.';
+    wtCodesBody.innerHTML = renderCodeTable(header, codes);
 
     huffmanTreeSub.textContent =
-      `${tree.distinct} distinct byte value${tree.distinct === 1 ? '' : 's'} — rebuilt from this archive's own frequency table`;
+      `${tree.distinct} distinct byte value${tree.distinct === 1 ? '' : 's'} — 0 means go left, 1 means go right`;
     huffmanTreeViz.innerHTML = buildTreeSVG(tree);
     huffmanTreeViz.style.display = 'block';
     btnToggleHuffmanTree.textContent = 'Collapse';
     btnToggleHuffmanTree.setAttribute('aria-expanded', 'true');
-    huffmanTreeCard.classList.remove('hidden');
+
+    wtWalkTitle.textContent = isCompress ? 'Encoding' : 'Decoding';
+    wtWalkSub.textContent = isCompress
+      ? 'Each byte is replaced by its code, and the codes are packed back to back into bytes.'
+      : 'Bits are read in order from the root: 0 goes left, 1 goes right, and reaching a leaf outputs that byte.';
+    wtWalkBody.innerHTML = renderWalk(walk, codes, payload, walkBits, isCompress, header.originalSize);
+
+    workingSection.classList.remove('hidden');
   } catch (err) {
-    // Visualization is a bonus on top of the real result, never let it break
-    // or hide a successful compression/decompression.
-    huffmanTreeCard.classList.add('hidden');
-    logToConsole(`Could not render the Huffman tree: ${err.message}`, 'info');
+    // A bonus on top of the real result: never let it break a finished run
+    workingSection.classList.add('hidden');
+    logToConsole(`Could not build the step-by-step view: ${err.message}`, 'info');
   }
+}
+
+async function readBytes(blob, start, end) {
+  return new Uint8Array(await blob.slice(start, end).arrayBuffer());
+}
+
+// Short visible label for one byte: whitespace gets a symbol, other unprintables their hex
+function symbolGlyph(b) {
+  if (b === 10) return '↵';
+  if (b === 13) return '␍';
+  if (b === 9) return '⇥';
+  if (b === 32) return '␠';
+  if (b >= 33 && b <= 126) return String.fromCharCode(b);
+  return b.toString(16).padStart(2, '0').toUpperCase();
+}
+
+function hexByte(b) {
+  return b.toString(16).padStart(2, '0').toUpperCase();
+}
+
+function renderDataPreview(bytes, totalSize) {
+  const caption = bytes.length < totalSize
+    ? `First ${bytes.length.toLocaleString()} of ${totalSize.toLocaleString()} bytes`
+    : `All ${totalSize.toLocaleString()} bytes`;
+
+  let unprintable = 0;
+  for (const b of bytes) if ((b < 32 || b > 126) && b !== 10 && b !== 13 && b !== 9) unprintable++;
+
+  if (unprintable > bytes.length * 0.1) {
+    let rows = '';
+    for (let off = 0; off < bytes.length; off += 16) {
+      const row = bytes.subarray(off, off + 16);
+      const hex = Array.from(row, hexByte).join(' ');
+      const ascii = Array.from(row, b => (b >= 32 && b <= 126 ? String.fromCharCode(b) : '.')).join('');
+      rows += `<span class="hex-off">${off.toString(16).padStart(6, '0')}</span>  ${hex.padEnd(47)}  <span class="hex-ascii">${escapeHtml(ascii)}</span>\n`;
+    }
+    return { caption: `${caption} — binary data, shown as hex`, html: `<pre class="data-preview">${rows}</pre>` };
+  }
+
+  let text = '';
+  for (const b of bytes) {
+    if (b === 10) text += '<span class="ws">↵</span>\n';
+    else if (b === 13) continue;
+    else if (b === 9) text += '<span class="ws">⇥</span>\t';
+    else if (b >= 32 && b <= 126) text += escapeHtml(String.fromCharCode(b));
+    else text += '<span class="ws">·</span>';
+  }
+  return { caption, html: `<pre class="data-preview">${text}</pre>` };
+}
+
+function renderArchiveView(headerBytes, header, archiveSize) {
+  const tableBytes = header.tableEnd - 14;
+  const payloadBytes = archiveSize - header.tableEnd;
+  const pct = n => Math.max(1.5, (n / archiveSize) * 100).toFixed(2);
+  const hex = (from, to) => Array.from(headerBytes.subarray(from, to), hexByte).join(' ');
+  const firstEntries = Math.min(3, header.distinct);
+
+  let entries = '';
+  for (let i = 0; i < firstEntries; i++) {
+    const at = 14 + i * 5;
+    const b = headerBytes[at];
+    const count = new DataView(headerBytes.buffer, headerBytes.byteOffset).getUint32(at + 1, true);
+    entries += `<div class="hdr-field"><code>${hex(at, at + 5)}</code><span>byte ${escapeHtml(symbolGlyph(b))} (0x${hexByte(b)}) appears ${count.toLocaleString()}×</span></div>`;
+  }
+  if (header.distinct > firstEntries) {
+    entries += `<div class="hdr-field hdr-more">… ${header.distinct - firstEntries} more table entries, 5 bytes each</div>`;
+  }
+
+  const html = `
+    <div class="layout-bar" aria-hidden="true">
+      <span class="seg-header" style="width:${pct(14)}%"></span>
+      <span class="seg-table" style="width:${pct(tableBytes)}%"></span>
+      <span class="seg-payload" style="width:${pct(payloadBytes)}%"></span>
+    </div>
+    <div class="layout-legend">
+      <span><i class="seg-header"></i>Header · 14 B</span>
+      <span><i class="seg-table"></i>Frequency table · ${tableBytes.toLocaleString()} B</span>
+      <span><i class="seg-payload"></i>Encoded bitstream · ${payloadBytes.toLocaleString()} B</span>
+    </div>
+    <div class="hdr-fields">
+      <div class="hdr-field"><code>${hex(0, 4)}</code><span>magic "SB01"</span></div>
+      <div class="hdr-field"><code>${hex(4, 12)}</code><span>original size: ${header.originalSize.toLocaleString()} bytes (u64, little-endian)</span></div>
+      <div class="hdr-field"><code>${hex(12, 14)}</code><span>distinct bytes: ${header.distinct} (u16, little-endian)</span></div>
+      ${entries}
+    </div>`;
+  return { caption: `${archiveSize.toLocaleString()} bytes on disk`, html };
+}
+
+function renderCodeTable(header, codes) {
+  const rows = [];
+  let huffmanBits = 0;
+  for (let b = 0; b < 256; b++) {
+    const count = header.counts[b];
+    if (count > 0) {
+      rows.push(b);
+      huffmanBits += count * codes.length[b];
+    }
+  }
+  rows.sort((a, b) => header.counts[b] - header.counts[a] || a - b);
+
+  const fixedBits = header.originalSize * 8;
+  const avg = huffmanBits / header.originalSize;
+  const body = rows.map(b => `
+    <tr>
+      <td><span class="sym-glyph">${escapeHtml(symbolGlyph(b))}</span> <span class="sym-hex">0x${hexByte(b)}</span></td>
+      <td class="num">${header.counts[b].toLocaleString()}</td>
+      <td><code class="code-bits">${codes.bits[b].join('')}</code></td>
+      <td class="num">${codes.length[b]}</td>
+      <td class="num">${(header.counts[b] * codes.length[b]).toLocaleString()}</td>
+    </tr>`).join('');
+
+  return `
+    <div class="code-stats">
+      <span>Plain 8-bit: <strong>${fixedBits.toLocaleString()} bits</strong></span>
+      <span>Huffman: <strong>${huffmanBits.toLocaleString()} bits</strong></span>
+      <span>Average: <strong>${avg.toFixed(2)} bits/byte</strong> instead of 8</span>
+    </div>
+    <div class="code-table-wrap" tabindex="0" role="region" aria-label="Code table">
+      <table class="code-table">
+        <thead><tr><th>Byte</th><th class="num">Count</th><th>Code</th><th class="num">Length</th><th class="num">Bits used</th></tr></thead>
+        <tbody>${body}</tbody>
+      </table>
+    </div>`;
+}
+
+// The first few symbols next to the real payload bytes they occupy in the archive
+function renderWalk(walk, codes, payload, walkBits, isCompress, totalSymbols) {
+  const owner = [];
+  let expected = '';
+  const chips = Array.from(walk, (b, i) => {
+    const code = codes.bits[b].join('');
+    expected += code;
+    for (let k = 0; k < code.length; k++) owner.push(i);
+    return `<div class="walk-sym seg-${i % 2}" data-sym="${i}" title="${escapeHtml(formatByteLabel(b))}">
+      <span class="walk-glyph">${escapeHtml(symbolGlyph(b))}</span><code>${code}</code></div>`;
+  }).join('');
+
+  let actual = '';
+  const bytes = Array.from(payload, (byte, j) => {
+    const bitsHtml = Array.from({ length: 8 }, (_, k) => {
+      const bit = (byte >> (7 - k)) & 1;
+      actual += bit;
+      const i = owner[j * 8 + k];
+      return i === undefined
+        ? `<span class="bit seg-next">${bit}</span>`
+        : `<span class="bit seg-${i % 2}" data-sym="${i}">${bit}</span>`;
+    }).join('');
+    return `<div class="walk-byte"><div class="walk-bits">${bitsHtml}</div><div class="walk-hex">0x${hexByte(byte)}</div></div>`;
+  }).join('');
+
+  const matches = actual.slice(0, walkBits) === expected;
+  const symbolsRow = `<div class="walk-label">${isCompress ? 'Input bytes → their codes' : 'Decoded bytes ← their codes'}</div><div class="walk-row">${chips}</div>`;
+  const bytesRow = `<div class="walk-label">${isCompress ? 'Packed into the archive\'s bitstream' : 'Bitstream read from the archive'} (first ${payload.length} byte${payload.length === 1 ? '' : 's'})</div><div class="walk-row">${bytes}</div>`;
+  const shown = walk.length < totalSymbols ? `the first ${walk.length} of ${totalSymbols.toLocaleString()} bytes` : `all ${walk.length} bytes`;
+  const note = matches
+    ? `<p class="walk-note ok">These bits were read from the archive file itself and match the codes above for ${shown}. Hover a byte to see its bits; dimmed bits belong to the next byte.</p>`
+    : `<p class="walk-note bad">The archive's bits do not match the expected codes.</p>`;
+
+  return isCompress ? symbolsRow + bytesRow + note : bytesRow + symbolsRow + note;
 }
 
 // Lays out a Huffman tree (as returned by SB01.buildTree) as an inline SVG:
@@ -1057,8 +1268,8 @@ function resetAll() {
   fileDetailsCard.classList.add('hidden');
   byteHistogramCard.classList.add('hidden');
   byteHistogramBars.replaceChildren();
-  huffmanTreeCard.classList.add('hidden');
-  huffmanTreeViz.replaceChildren();
+  workingSection.classList.add('hidden');
+  [wtInputBody, wtCodesBody, huffmanTreeViz, wtWalkBody, wtOutputBody].forEach(el => el.replaceChildren());
   modeSwitcherBar.classList.add('hidden');
   ctaContainer.classList.add('hidden');
   progressSection.classList.add('hidden');
