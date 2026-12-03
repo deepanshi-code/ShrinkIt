@@ -1,8 +1,6 @@
 /*
- * ShrinkByte: Lossless File Compression and Decompression System
+ * ShrinkIt: Lossless File Compression and Decompression System
  * Module: MinHeap and FrequencyTable Implementation in C
- * Project: DSCPP-III-2026-T220
- * Team Lead: Deepanshi Agarwal
  */
 
 #include <stdio.h>

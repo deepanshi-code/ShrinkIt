@@ -1,10 +1,14 @@
-ShrinkByte: Lossless File Compression and Decompression Using Huffman Coding
-Team: DSCPP-III-2026-T220
-Team Lead: Agarwal, Deepanshi (2510379831)
-Team Members: Grover, Avika (2510370032), Bhardwaj, Darsh (2510370443), Saini, Aayushe (2510378143)
+ShrinkIt: Lossless File Compression and Decompression Using Huffman Coding
 
-Digital files occupy significant storage space and require bandwidth during transfer.
-Since too many files use and include repetitive information, this information can be represented more effectively without changing the real content.
-ShrinkByte creates a file compression and decompression system without any losses by using Huffman coding algorithm.
-Data structures like frequency tables, minimum heaps, and binary trees are employed to reduce the size of files without any loss in original content.
-All operations are verified at byte level with 100% data fidelity.
+Digital files take up storage space and need bandwidth every time they are moved.
+Many files repeat the same bytes again and again, so that data can be stored in
+fewer bits without changing a single byte of the real content.
+
+ShrinkIt counts how often each byte appears, places every byte in a minimum heap,
+and merges the two rarest nodes until one Huffman tree remains. Bytes that appear
+often end up close to the root and get short codes; rare bytes get longer codes.
+
+The archive stores a small header, the frequency table, and the packed bitstream.
+To decompress, the same tree is rebuilt from the table and the bits are walked
+from the root until a leaf is reached. Every run is checked byte for byte, so the
+restored file is always identical to the original.
