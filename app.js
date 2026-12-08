@@ -612,6 +612,7 @@ async function startExecutionPipeline() {
     showPipelineError(err, isCompress);
   } finally {
     if (run === activeRun) {
+      clearArchitectureHighlights(); // stages light up only while a run is in progress
       activeRun = null;
       appState.isProcessing = false;
       btnExecuteAction.disabled = false;
@@ -784,6 +785,7 @@ function createProgressTracker(isCompress) {
       chips[currentPhase].classList.add('completed');
     }
     currentPhase = phase;
+    clearArchitectureHighlights(); // light only the stages of the current phase
     (archByPhase[phase] || []).forEach(highlightArchNode);
 
     if (phase === 'read') {
@@ -1165,14 +1167,27 @@ function renderWalk(walk, codes, payload, walkBits, isCompress, totalSymbols) {
 
 // Lays out a Huffman tree (as returned by SB01.buildTree) as an inline SVG:
 // leaves positioned left-to-right by traversal order, depth increasing
-// downward, each edge labeled with its bit, each leaf labeled with its byte
-// and the actual generated code.
+// downward, each edge labeled with its bit. Each leaf shows its byte inside
+// the circle and its generated code below; codes alternate between two rows
+// so neighbouring labels never overlap, and leaf spacing grows with the
+// longest code. Hovering a leaf shows the full byte label.
 function buildTreeSVG(tree) {
   const { root, left, right, symbol } = tree;
-  const LEAF_SPACING = 48;
   const LEVEL_HEIGHT = 58;
   const PAD = 24;
   const NODE_R = 14;
+  const CODE_CHAR_W = 5.6;   // width of one 9px monospace character
+  const LABEL_GAP = 8;
+
+  // Codes alternate rows, so a label only has to clear the leaf two places
+  // over: spacing * 2 >= label width + gap.
+  let maxCodeLen = 1;
+  (function depthOf(n, d) {
+    if (left[n] < 0 && right[n] < 0) { maxCodeLen = Math.max(maxCodeLen, d); return; }
+    if (left[n] >= 0) depthOf(left[n], d + 1);
+    if (right[n] >= 0) depthOf(right[n], d + 1);
+  })(root, 0);
+  const LEAF_SPACING = Math.max(NODE_R * 2 + 6, Math.ceil((maxCodeLen * CODE_CHAR_W + LABEL_GAP) / 2));
 
   const nodes = [];
   const edges = [];
@@ -1198,7 +1213,7 @@ function buildTreeSVG(tree) {
   visit(root, 0, '');
 
   const width = Math.max(1, nextLeafX - 1) * LEAF_SPACING + PAD * 2 + NODE_R * 2;
-  const height = (maxDepth + 1) * LEVEL_HEIGHT + PAD * 2 + 32; // room for labels below the deepest leaves
+  const height = (maxDepth + 1) * LEVEL_HEIGHT + PAD * 2 + 30; // room for two label rows below the deepest leaves
   const px = x => x * LEAF_SPACING + PAD + NODE_R;
   const py = depth => depth * LEVEL_HEIGHT + PAD;
 
@@ -1214,9 +1229,11 @@ function buildTreeSVG(tree) {
   for (const n of nodes) {
     const cx = px(n.x), cy = py(n.depth);
     if (n.isLeaf) {
+      const codeY = cy + NODE_R + (n.x % 2 === 0 ? 12 : 24);
+      svg += `<g><title>${escapeHtml(formatByteLabel(n.symbol))} → code ${n.code}</title>`;
       svg += `<circle class="tree-node-leaf" cx="${cx}" cy="${cy}" r="${NODE_R}"></circle>`;
-      svg += `<text class="tree-leaf-label" x="${cx}" y="${cy + NODE_R + 13}">${escapeHtml(formatByteLabel(n.symbol))}</text>`;
-      svg += `<text class="tree-code-label" x="${cx}" y="${cy + NODE_R + 25}">${n.code}</text>`;
+      svg += `<text class="tree-leaf-label" x="${cx}" y="${cy + 4}">${escapeHtml(symbolGlyph(n.symbol))}</text>`;
+      svg += `<text class="tree-code-label" x="${cx}" y="${codeY}">${n.code}</text></g>`;
     } else {
       svg += `<circle class="tree-node-internal" cx="${cx}" cy="${cy}" r="${NODE_R * 0.5}"></circle>`;
     }
