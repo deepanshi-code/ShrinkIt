@@ -39,18 +39,45 @@ function sendText(res, status, message) {
 // C++ backend bridge: POST /api/compress and /api/decompress run the real
 // shrinkbyte binary (compress <in> <out> / decompress <in> <out>).
 // ---------------------------------------------------------------------------
+const CPP_SOURCES = ['main1.cpp', 'HuffmanEncodercpp1.cpp', 'minheap.cpp'];
+const CPP_HEADERS = ['HuffmanEncoderheader1.h', 'minheap.h', 'huffman_node.h'];
+
+// The binary is stale if any source or header is newer than it.
+function binaryIsCurrent() {
+  if (!fs.existsSync(BIN_PATH)) return false;
+  const built = fs.statSync(BIN_PATH).mtimeMs;
+  return [...CPP_SOURCES, ...CPP_HEADERS].every(f => {
+    const p = path.join(BACKEND_DIR, f);
+    return !fs.existsSync(p) || fs.statSync(p).mtimeMs <= built;
+  });
+}
+
 function buildBackend() {
-  if (fs.existsSync(BIN_PATH)) return true;
-  const sources = ['main1.cpp', 'HuffmanEncodercpp1.cpp', 'minheap.cpp'];
+  if (binaryIsCurrent()) return true;
+  const sources = CPP_SOURCES;
   try {
     // Same command as backend/build.txt
     execFileSync('g++', ['-std=c++11', '-O2', '-DUSE_DARSH_TREE', ...sources, '-o', BIN_NAME], { cwd: BACKEND_DIR, stdio: 'pipe' });
     console.log('Built C++ backend: ' + BIN_PATH);
     return true;
   } catch (e) {
+    if (fs.existsSync(BIN_PATH)) {
+      console.warn('Could not rebuild the C++ backend; using the existing binary, which may be out of date.');
+      return true;
+    }
     console.warn('Could not build the C++ backend (is g++ installed?). The browser codec will be used instead.');
     return false;
   }
+}
+
+// Only the web app's own files are served, never the rest of the folder
+// (C++ sources, the compiled binary, reports or other local files).
+const PUBLIC_FILES = new Set([
+  '/index.html', '/style.css', '/app.js', '/sb01.js', '/sb01-worker.js',
+  '/hero-art.js', '/example.js', '/favicon.svg'
+]);
+function isPublic(urlPath) {
+  return PUBLIC_FILES.has(urlPath) || /^\/sample_files\/[^/]+$/.test(urlPath);
 }
 
 function runBinary(args) {
@@ -156,7 +183,13 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  const filePath = path.resolve(ROOT, '.' + (decodedUrl === '/' ? '/index.html' : decodedUrl));
+  const urlPath = decodedUrl === '/' ? '/index.html' : decodedUrl;
+  if (!isPublic(urlPath)) {
+    sendText(res, 404, '404 Not Found');
+    return;
+  }
+
+  const filePath = path.resolve(ROOT, '.' + urlPath);
 
   // Only serve files inside the project folder (blocks ../ path traversal)
   if (!filePath.startsWith(ROOT + path.sep)) {

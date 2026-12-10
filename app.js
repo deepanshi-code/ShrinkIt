@@ -620,14 +620,24 @@ async function startExecutionPipeline() {
   }
 }
 
-// Tries the C++ backend (server.js -> shrinkbyte binary) first. If the backend is not
-// reachable (page opened from disk, binary not built), falls back to the in-browser codec.
+// The C++ backend only exists when the page is served by server.js on this
+// machine. Anywhere else (GitHub Pages, any static host) posting the file would
+// send its contents to that host, so the backend is never tried there.
+const BACKEND_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+function backendAllowed() {
+  return location.protocol === 'http:' && BACKEND_HOSTS.has(location.hostname);
+}
+
+// Tries the C++ backend (server.js -> shrinkbyte binary) first when running
+// locally. If it is not reachable, falls back to the in-browser codec.
 async function runCodec(run, action, file, onProgress) {
   try {
     return await runBackendCodec(run, action, file, onProgress);
   } catch (err) {
     if (!err || err.fallback !== true) throw err;
-    logToConsole('C++ backend not available; using the in-browser codec instead.', 'info');
+    logToConsole(backendAllowed()
+      ? 'C++ backend not available; using the in-browser codec instead.'
+      : 'Using the in-browser codec; the file stays on this device.', 'info');
     return runBrowserCodec(run, action, file, onProgress);
   }
 }
@@ -635,7 +645,7 @@ async function runCodec(run, action, file, onProgress) {
 function runBackendCodec(run, action, file, onProgress) {
   return new Promise((resolve, reject) => {
     const fallback = () => { const e = new Error('backend unavailable'); e.fallback = true; return e; };
-    if (location.protocol !== 'http:' && location.protocol !== 'https:') return reject(fallback());
+    if (!backendAllowed()) return reject(fallback());
 
     const xhr = new XMLHttpRequest();
     xhr.open('POST', '/api/' + action);
