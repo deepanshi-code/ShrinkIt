@@ -8,193 +8,260 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- Masthead -->
-  <header class="masthead">
-    <div class="wrap masthead-row">
-      <a class="wordmark" href="#top">ShrinkIt<span>.</span></a>
-      <nav class="mast-nav" aria-label="Sections">
-        <a href="#tool"><b>01</b> Tool</a>
-        <a href="#pipeline"><b>04</b> Pipeline</a>
-        <button type="button" id="btnArchitectureModal" class="mast-link">Architecture ↗</button>
+  <!-- Nav -->
+  <header class="nav">
+    <div class="wrap nav-row">
+      <a class="logo" href="#top" aria-label="ShrinkIt home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 12l9-5M12 12v10M12 12L3 7"/></svg>
+        <span>ShrinkIt</span>
+      </a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#tool">Tool</a>
+        <a href="#playground">Playground</a>
+        <a href="#pipeline">Pipeline</a>
+        <button type="button" id="btnArchitectureModal" class="nav-btn">Architecture</button>
+        <a href="https://github.com/deepanshi-code/ShrinkIt">GitHub</a>
       </nav>
+      <a class="btn-white btn-sm" href="#tool">Open tool <span aria-hidden="true">→</span></a>
     </div>
   </header>
 
-  <!-- Cover -->
-  <section class="cover" id="top">
-    <div class="wrap">
-      <div class="cover-kicker">
-        <span>Vol. 01</span>
-        <span>Lossless file compression</span>
-        <span>Huffman coding · SB01</span>
+  <!-- Hero -->
+  <section class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="pill"><i></i>Lossless · Huffman coding</span>
+        <h1 class="hero-title">Shrink every<br>file, lose<br>nothing.</h1>
+        <p class="hero-lead">Compress any file into a compact SB01 archive and restore it byte for byte. Everything runs in your browser, and every step is shown.</p>
+        <div class="hero-actions">
+          <a class="btn-white" href="#tool">Compress a file <span aria-hidden="true">→</span></a>
+          <a class="btn-line" href="#pipeline">How it works</a>
+        </div>
       </div>
-      <h1 class="cover-title">Every byte,<br><em>accounted</em> for.</h1>
-      <div class="cover-foot">
-        <p class="cover-lead">ShrinkIt compresses any file with Huffman coding, restores it bit for bit, and then shows you exactly how it did it. All in your browser. Nothing uploaded.</p>
-        <a class="cover-cta" href="#tool">Start with a file <span aria-hidden="true">↓</span></a>
+      <div class="hero-art" id="heroArt" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- Format strip -->
+  <div class="strip" aria-label="Supported files">
+    <div class="wrap strip-row">
+      <span><b>.txt</b> Text</span>
+      <span><b>.csv</b> Data</span>
+      <span><b>.c</b> Code</span>
+      <span><b>.json</b> JSON</span>
+      <span><b>.md</b> Markdown</span>
+      <span><b>.bin</b> Binary</span>
+      <span><b>.png</b> Images</span>
+      <span><b>.shrink</b> Archives</span>
+    </div>
+  </div>
+
+  <!-- Numbers -->
+  <section class="stats">
+    <div class="wrap stats-grid">
+      <div class="stat"><b>100%</b><span>Lossless. Every run is checked byte for byte.</span></div>
+      <div class="stat"><b>0 B</b><span>Uploaded. Files never leave this tab.</span></div>
+      <div class="stat"><b>14 B</b><span>Fixed header on every SB01 archive.</span></div>
+      <div class="stat"><b>1 GB</b><span>Largest file the tool accepts.</span></div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section section-compact">
+    <div class="wrap">
+      <div class="feature-grid">
+        <article class="feature">
+          <svg class="feature-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M32 8l20 11.5v23L32 54 12 42.5v-23z"/><path d="M32 31l20-11.5M32 31v23M32 31L12 19.5"/><path d="M22 36l6 5 12-14" stroke-width="2" stroke-linecap="round"/></svg>
+          <h3>Lossless by design</h3>
+          <p>Huffman coding never throws data away. After every compress, ShrinkIt decodes the archive again and compares it with your original.</p>
+        </article>
+        <article class="feature">
+          <svg class="feature-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="28" width="32" height="24" rx="3"/><path d="M22 28v-6a10 10 0 0120 0v6"/><circle cx="32" cy="39" r="3"/><path d="M32 42v4" stroke-linecap="round"/></svg>
+          <h3>Private by default</h3>
+          <p>The codec runs in JavaScript inside this page. Your file is read into memory, processed, and handed back as a download.</p>
+        </article>
+        <article class="feature">
+          <svg class="feature-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M18 14l12 7v14l-12 7-12-7V21z"/><path d="M46 22l12 7v14l-12 7-12-7V29z"/><path d="M30 28h4M30 32h4" stroke-linecap="round"/></svg>
+          <h3>Same format as C++</h3>
+          <p>The JavaScript engine is a port of the C++ <code>HuffmanEncoder</code>. Both write byte-identical SB01 archives.</p>
+        </article>
+        <article class="feature">
+          <svg class="feature-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="12" r="4"/><circle cx="18" cy="30" r="4"/><circle cx="46" cy="30" r="4"/><circle cx="10" cy="50" r="4"/><circle cx="26" cy="50" r="4"/><path d="M29 15l-8 12M35 15l8 12M16 33l-4 13M20 33l4 13"/></svg>
+          <h3>Shows its work</h3>
+          <p>After each run you see the byte counts, every code, the tree it built, and the exact bits written to the archive.</p>
+        </article>
       </div>
     </div>
   </section>
 
-  <!-- 01 TOOL -->
-  <section class="sec sec-tool" id="tool">
+  <!-- Tool -->
+  <section class="section" id="tool">
     <div class="wrap">
-      <div class="sec-head">
-        <span class="sec-num">01</span>
-        <h2 class="sec-title">The <em>tool</em></h2>
-        <p class="sec-note">Drop a file to compress it, or a <code>.shrink</code> / <code>.sb</code> archive to restore it.</p>
+      <div class="section-head">
+        <span class="pill"><i></i>The tool</span>
+        <h2 class="section-title">Compress in your browser,<br>restore anywhere</h2>
+        <p class="section-lead">Archives made here open with the C++ CLI, and the other way round.</p>
       </div>
 
-      <div class="tool-grid">
-        <div id="dropZone" class="drop-zone">
-          <input type="file" id="fileInput" class="file-input-hidden" accept=".shrink,.sb,.txt,.csv,.c,.cpp,.bin,.dat,.json,.md,.log,.png,.jpg,.jpeg,.gif,.bmp,.webp" aria-label="Choose a file to compress or decompress">
-          <div class="drop-big">Drop<br>a file.</div>
-          <div class="drop-sub">or <button type="button" id="btnBrowse" class="link-btn">browse your computer</button> · up to 1 GB</div>
+      <div class="console">
+        <div class="console-bar">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="console-title">shrinkit — local session</span>
+          <span class="console-tag">no upload</span>
         </div>
 
-        <div class="samples">
-          <div class="label">Or try a sample</div>
-          <ol class="sample-list">
-            <li><button class="sample-chip" data-sample="example_code.c"><span class="chip-name">example_code<i>.c</i></span><span class="chip-kind">Code</span></button></li>
-            <li><button class="sample-chip" data-sample="project_data.csv"><span class="chip-name">project_data<i>.csv</i></span><span class="chip-kind">Data</span></button></li>
-            <li><button class="sample-chip" data-sample="proposal_text.txt"><span class="chip-name">proposal_text<i>.txt</i></span><span class="chip-kind">Text</span></button></li>
-            <li><button class="sample-chip" data-sample="ambiguous_data.bin"><span class="chip-name">ambiguous_data<i>.bin</i></span><span class="chip-kind">Binary</span></button></li>
-            <li><button class="sample-chip" data-sample="proposal_text.txt.shrink"><span class="chip-name">proposal_text.txt<i>.shrink</i></span><span class="chip-kind">Archive</span></button></li>
-            <li><button class="sample-chip" data-sample="example_code.c.sb"><span class="chip-name">example_code.c<i>.sb</i></span><span class="chip-kind">C++ archive</span></button></li>
-          </ol>
-        </div>
-      </div>
-
-      <div id="fileDetailsCard" class="file-row hidden">
-        <div id="fileTypeIcon" class="file-ext">TXT</div>
-        <div class="file-meta">
-          <div id="fileName" class="file-name">example_code.c</div>
-          <div class="file-sub"><span id="fileSize">14.8 KB</span> · <span id="fileMime">Source File</span> · <span id="detectionBadge" class="tag">Auto-Detected</span></div>
-        </div>
-        <button type="button" id="btnRemoveFile" class="btn-x" title="Remove file (cancels processing)" aria-label="Remove file">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-        </button>
-      </div>
-
-      <div class="control-grid">
-        <div id="byteHistogramCard" class="frame byte-histogram-card hidden">
-          <div class="frame-head">
-            <div>
-              <div class="label">Byte frequency</div>
-              <div class="frame-sub" id="byteHistogramSub">Top bytes by occurrence, computed from the actual file contents</div>
+        <div class="console-body">
+          <div class="tool-grid">
+            <div id="dropZone" class="drop-zone">
+              <input type="file" id="fileInput" class="file-input-hidden" accept=".shrink,.sb,.txt,.csv,.c,.cpp,.bin,.dat,.json,.md,.log,.png,.jpg,.jpeg,.gif,.bmp,.webp" aria-label="Choose a file to compress or decompress">
+              <svg class="drop-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M24 4l17 10v20L24 44 7 34V14z"/><path d="M24 24l17-10M24 24v20M24 24L7 14"/><path d="M24 30V16M19 21l5-5 5 5" stroke-linecap="round"/></svg>
+              <div class="drop-title">Drop a file here</div>
+              <div class="drop-sub">or <button type="button" id="btnBrowse" class="link-btn">browse</button> · up to 1 GB</div>
             </div>
-            <button type="button" id="btnToggleHistogram" class="terminal-toggle" aria-controls="byteHistogramBars" aria-expanded="true">Collapse</button>
-          </div>
-          <div id="byteHistogramBars" class="byte-histogram-bars"></div>
-        </div>
 
-        <div class="run-col">
-          <div id="modeSwitcherBar" class="frame mode-bar hidden">
-            <div class="label">Mode</div>
-            <div class="segmented" role="group" aria-label="Mode">
-              <button type="button" id="btnToggleCompress" class="mode-pill-btn active" aria-pressed="true">Compress</button>
-              <button type="button" id="btnToggleDecompress" class="mode-pill-btn" aria-pressed="false">Decompress</button>
+            <div class="samples">
+              <div class="mini-label">Samples</div>
+              <div class="sample-list">
+                <button class="sample-chip" data-sample="example_code.c"><span class="chip-name">example_code.c</span><span class="chip-kind">code</span></button>
+                <button class="sample-chip" data-sample="project_data.csv"><span class="chip-name">project_data.csv</span><span class="chip-kind">data</span></button>
+                <button class="sample-chip" data-sample="proposal_text.txt"><span class="chip-name">proposal_text.txt</span><span class="chip-kind">text</span></button>
+                <button class="sample-chip" data-sample="ambiguous_data.bin"><span class="chip-name">ambiguous_data.bin</span><span class="chip-kind">binary</span></button>
+                <button class="sample-chip" data-sample="proposal_text.txt.shrink"><span class="chip-name">proposal_text.txt.shrink</span><span class="chip-kind">archive</span></button>
+                <button class="sample-chip" data-sample="example_code.c.sb"><span class="chip-name">example_code.c.sb</span><span class="chip-kind">C++ archive</span></button>
+              </div>
             </div>
-            <div id="modeStatusText" class="mode-status">Compressing file</div>
           </div>
 
-          <div id="ctaContainer" class="cta hidden">
-            <button type="button" id="btnExecuteAction" class="btn-run">
-              <span id="btnActionLabel">Compress File</span>
-              <svg id="btnActionIcon" class="btn-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="4 14 10 14 10 20"></polyline>
-                <polyline points="20 10 14 10 14 4"></polyline>
-                <line x1="14" y1="10" x2="21" y2="3"></line>
-                <line x1="3" y1="21" x2="10" y2="14"></line>
-              </svg>
+          <div id="fileDetailsCard" class="file-row hidden">
+            <div id="fileTypeIcon" class="file-ext">TXT</div>
+            <div class="file-meta">
+              <div id="fileName" class="file-name">example_code.c</div>
+              <div class="file-sub"><span id="fileSize">14.8 KB</span> · <span id="fileMime">Source File</span> · <span id="detectionBadge" class="tag">Auto-Detected</span></div>
+            </div>
+            <button type="button" id="btnRemoveFile" class="btn-x" title="Remove file (cancels processing)" aria-label="Remove file">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
             </button>
           </div>
-        </div>
-      </div>
 
-      <div id="progressSection" class="progress-section hidden">
-        <div class="progress-grid">
-          <div class="progress-block" id="uploadProgressBlock">
-            <div class="progress-head">
-              <span class="step-num">1</span>
-              <div class="progress-text">
-                <div id="uploadTitle" class="progress-title">Reading File & Counting Byte Frequencies</div>
-                <div id="uploadStatusDesc" class="progress-desc">Reading the file in chunks...</div>
+          <div class="control-grid">
+            <div id="byteHistogramCard" class="box byte-histogram-card hidden">
+              <div class="box-head">
+                <div>
+                  <div class="mini-label">Byte frequency</div>
+                  <div class="box-sub" id="byteHistogramSub">Top bytes by occurrence, computed from the actual file contents</div>
+                </div>
+                <button type="button" id="btnToggleHistogram" class="terminal-toggle" aria-controls="byteHistogramBars" aria-expanded="true">Collapse</button>
               </div>
-              <span id="uploadPercentText" class="progress-percent">0%</span>
+              <div id="byteHistogramBars" class="byte-histogram-bars"></div>
             </div>
-            <div class="progress-track"><div id="uploadProgressBar" class="progress-fill upload-fill" style="width: 0%;"></div></div>
-            <div class="progress-foot">
-              <span id="uploadBytesMetric">0 Bytes</span>
-              <span id="uploadSpeedMetric">—</span>
-              <span id="uploadStateBadge" class="state-pill in-progress">Waiting...</span>
-            </div>
-          </div>
 
-          <div class="progress-block" id="processProgressBlock">
-            <div class="progress-head">
-              <span class="step-num" id="processStepNum">2</span>
-              <div class="progress-text">
-                <div id="processMainTitle" class="progress-title">Huffman Coding Compression Pipeline</div>
-                <div id="processSubTitle" class="progress-desc">Initializing Frequency Table...</div>
+            <div class="run-col">
+              <div id="modeSwitcherBar" class="box mode-bar hidden">
+                <div class="mini-label">Mode</div>
+                <div class="segmented" role="group" aria-label="Mode">
+                  <button type="button" id="btnToggleCompress" class="mode-pill-btn active" aria-pressed="true">Compress</button>
+                  <button type="button" id="btnToggleDecompress" class="mode-pill-btn" aria-pressed="false">Decompress</button>
+                </div>
+                <div id="modeStatusText" class="mode-status">Compressing file</div>
               </div>
-              <span id="processPercentText" class="progress-percent">0%</span>
-            </div>
-            <div class="progress-track"><div id="processProgressBar" class="progress-fill process-fill" style="width: 0%;"></div></div>
-            <div class="pipeline-milestones">
-              <div class="milestone-chip" id="mileStep1"><span class="milestone-dot"></span><span class="milestone-label" id="mileStep1Label">1. Frequency Analysis</span></div>
-              <div class="milestone-chip" id="mileStep2"><span class="milestone-dot"></span><span class="milestone-label" id="mileStep2Label">2. Min-Heap & Tree</span></div>
-              <div class="milestone-chip" id="mileStep3"><span class="milestone-dot"></span><span class="milestone-label" id="mileStep3Label">3. Code Generation</span></div>
-              <div class="milestone-chip" id="mileStep4"><span class="milestone-dot"></span><span class="milestone-label" id="mileStep4Label">4. Bitstream Packing</span></div>
-            </div>
-          </div>
-        </div>
 
-        <div class="log">
-          <div class="frame-head">
-            <div class="label">Log</div>
-            <button type="button" id="btnToggleTerminal" class="terminal-toggle" aria-controls="terminalConsole" aria-expanded="true">Collapse</button>
+              <div id="ctaContainer" class="cta hidden">
+                <button type="button" id="btnExecuteAction" class="btn-white btn-run">
+                  <svg id="btnActionIcon" class="btn-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="4 14 10 14 10 20"></polyline>
+                    <polyline points="20 10 14 10 14 4"></polyline>
+                    <line x1="14" y1="10" x2="21" y2="3"></line>
+                    <line x1="3" y1="21" x2="10" y2="14"></line>
+                  </svg>
+                  <span id="btnActionLabel">Compress File</span>
+                </button>
+              </div>
+            </div>
           </div>
-          <div id="terminalConsole" class="terminal-console" role="region" aria-label="Activity log" tabindex="0">
-            <div class="log-line"><span class="log-dot log-info"></span><span class="log-time">00:00.00</span><span class="log-message">Engine ready. Awaiting file input...</span></div>
+
+          <div id="progressSection" class="progress-section hidden">
+            <div class="progress-grid">
+              <div class="progress-block" id="uploadProgressBlock">
+                <div class="progress-head">
+                  <span class="step-num">01</span>
+                  <div class="progress-text">
+                    <div id="uploadTitle" class="progress-title">Reading File & Counting Byte Frequencies</div>
+                    <div id="uploadStatusDesc" class="progress-desc">Reading the file in chunks...</div>
+                  </div>
+                  <span id="uploadPercentText" class="progress-percent">0%</span>
+                </div>
+                <div class="progress-track"><div id="uploadProgressBar" class="progress-fill upload-fill" style="width: 0%;"></div></div>
+                <div class="progress-foot">
+                  <span id="uploadBytesMetric">0 Bytes</span>
+                  <span id="uploadSpeedMetric">—</span>
+                  <span id="uploadStateBadge" class="state-pill in-progress">Waiting...</span>
+                </div>
+              </div>
+
+              <div class="progress-block" id="processProgressBlock">
+                <div class="progress-head">
+                  <span class="step-num" id="processStepNum">2</span>
+                  <div class="progress-text">
+                    <div id="processMainTitle" class="progress-title">Huffman Coding Compression Pipeline</div>
+                    <div id="processSubTitle" class="progress-desc">Initializing Frequency Table...</div>
+                  </div>
+                  <span id="processPercentText" class="progress-percent">0%</span>
+                </div>
+                <div class="progress-track"><div id="processProgressBar" class="progress-fill process-fill" style="width: 0%;"></div></div>
+                <div class="pipeline-milestones">
+                  <div class="milestone-chip" id="mileStep1"><span class="milestone-dot"></span><span class="milestone-label" id="mileStep1Label">1. Frequency Analysis</span></div>
+                  <div class="milestone-chip" id="mileStep2"><span class="milestone-dot"></span><span class="milestone-label" id="mileStep2Label">2. Min-Heap & Tree</span></div>
+                  <div class="milestone-chip" id="mileStep3"><span class="milestone-dot"></span><span class="milestone-label" id="mileStep3Label">3. Code Generation</span></div>
+                  <div class="milestone-chip" id="mileStep4"><span class="milestone-dot"></span><span class="milestone-label" id="mileStep4Label">4. Bitstream Packing</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="log">
+              <div class="box-head">
+                <div class="mini-label">Log</div>
+                <button type="button" id="btnToggleTerminal" class="terminal-toggle" aria-controls="terminalConsole" aria-expanded="true">Collapse</button>
+              </div>
+              <div id="terminalConsole" class="terminal-console" role="region" aria-label="Activity log" tabindex="0">
+                <div class="log-line"><span class="log-dot log-info"></span><span class="log-time">00:00.00</span><span class="log-message">Engine ready. Awaiting file input...</span></div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 02 + 03: RESULT and HOW IT WORKED -->
+  <!-- Result + How it worked -->
   <div id="resultsSection" class="results-section hidden">
     <div class="results-card">
 
-      <section class="sec sec-result">
+      <section class="section section-tight">
         <div class="wrap">
-          <div class="sec-head">
-            <span class="sec-num">02</span>
-            <h2 class="sec-title">The <em>result</em></h2>
-          </div>
-
           <div class="result-top">
             <div>
-              <h3 id="resultsTitle" class="results-title">Compression Completed Successfully!</h3>
+              <span class="pill pill-ok"><i></i>Result</span>
+              <h2 id="resultsTitle" class="results-title">Compression Completed Successfully!</h2>
               <p id="resultsSubtitle" class="results-subtitle">Lossless verification confirmed: 100% byte fidelity preserved.</p>
             </div>
             <div class="download-actions">
-              <button type="button" id="btnDownloadFile" class="btn-dark">
-                Download <span id="downloadFileName" class="download-file-name">example_code.shrink</span>
+              <button type="button" id="btnDownloadFile" class="btn-white">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                Download
               </button>
-              <button type="button" id="btnResetAll" class="btn-line">Start over</button>
+              <button type="button" id="btnResetAll" class="btn-line">New file</button>
             </div>
           </div>
+          <div class="download-line">Output: <span id="downloadFileName" class="download-file-name">example_code.shrink</span></div>
 
           <div class="metrics-grid">
-            <div class="metric-card metric-hero">
+            <div class="metric-card">
               <div class="metric-label" id="metricRatioLabel">Space Reduction</div>
               <div id="metricRatioValue" class="metric-value highlight-emerald">45.1%</div>
               <div class="metric-sub" id="metricRatioSub">20.4 KB saved</div>
@@ -218,96 +285,109 @@
         </div>
       </section>
 
-      <section id="workingSection" class="sec sec-working hidden">
+      <section id="workingSection" class="section working-section hidden">
         <div class="wrap">
-          <div class="sec-head">
-            <span class="sec-num">03</span>
-            <h2 class="sec-title">How it <em>worked</em></h2>
-            <p class="sec-note">Every value below is read from this run's own input and archive.</p>
+          <div class="section-head">
+            <span class="pill"><i></i>Under the hood</span>
+            <h2 class="section-title">How this run worked</h2>
+            <p class="section-lead">Every value below is read from this run's own input and archive.</p>
           </div>
 
-          <article class="story">
-            <div class="story-num">01</div>
-            <div class="story-body">
-              <h3 class="story-title" id="wtInputTitle">Original data</h3>
-              <p class="story-sub" id="wtInputSub"></p>
+          <div class="steps">
+            <article class="step-card">
+              <div class="step-head"><span class="step-badge">01</span><div><h3 class="step-title" id="wtInputTitle">Original data</h3><p class="step-sub" id="wtInputSub"></p></div></div>
               <div id="wtInputBody"></div>
-            </div>
-          </article>
+            </article>
 
-          <article class="story">
-            <div class="story-num">02</div>
-            <div class="story-body">
-              <h3 class="story-title">Frequency &amp; code table</h3>
-              <p class="story-sub" id="wtCodesSub"></p>
+            <article class="step-card">
+              <div class="step-head"><span class="step-badge">02</span><div><h3 class="step-title">Frequency &amp; code table</h3><p class="step-sub" id="wtCodesSub"></p></div></div>
               <div id="wtCodesBody"></div>
-            </div>
-          </article>
+            </article>
 
-          <article class="story" id="huffmanTreeCard">
-            <div class="story-num">03</div>
-            <div class="story-body">
-              <div class="story-head-row">
-                <h3 class="story-title">Huffman tree</h3>
+            <article class="step-card step-wide" id="huffmanTreeCard">
+              <div class="step-head">
+                <span class="step-badge">03</span>
+                <div><h3 class="step-title">Huffman tree</h3><p class="step-sub" id="huffmanTreeSub">Rebuilt from this archive's own frequency table</p></div>
                 <button type="button" id="btnToggleHuffmanTree" class="terminal-toggle" aria-controls="huffmanTreeViz" aria-expanded="true">Collapse</button>
               </div>
-              <p class="story-sub" id="huffmanTreeSub">Rebuilt from this archive's own frequency table</p>
               <div id="huffmanTreeViz" class="huffman-tree-viz" role="img" aria-label="Huffman tree diagram"></div>
-            </div>
-          </article>
+            </article>
 
-          <article class="story">
-            <div class="story-num">04</div>
-            <div class="story-body">
-              <h3 class="story-title" id="wtWalkTitle">Encoding</h3>
-              <p class="story-sub" id="wtWalkSub"></p>
+            <article class="step-card step-wide">
+              <div class="step-head"><span class="step-badge">04</span><div><h3 class="step-title" id="wtWalkTitle">Encoding</h3><p class="step-sub" id="wtWalkSub"></p></div></div>
               <div id="wtWalkBody"></div>
-            </div>
-          </article>
+            </article>
 
-          <article class="story">
-            <div class="story-num">05</div>
-            <div class="story-body">
-              <h3 class="story-title" id="wtOutputTitle">Compressed archive</h3>
-              <p class="story-sub" id="wtOutputSub"></p>
+            <article class="step-card step-wide">
+              <div class="step-head"><span class="step-badge">05</span><div><h3 class="step-title" id="wtOutputTitle">Compressed archive</h3><p class="step-sub" id="wtOutputSub"></p></div></div>
               <div id="wtOutputBody"></div>
-            </div>
-          </article>
+            </article>
+          </div>
         </div>
       </section>
 
     </div>
   </div>
 
-  <!-- 04 PIPELINE -->
-  <section class="sec sec-pipeline" id="pipeline">
+  <!-- Playground -->
+  <section class="section" id="playground">
     <div class="wrap">
-      <div class="sec-head">
-        <span class="sec-num">04</span>
-        <h2 class="sec-title">The <em>pipeline</em></h2>
-        <p class="sec-note">Eight stages from file to archive. Each one lights up while it runs.</p>
+      <div class="section-head">
+        <span class="pill"><i></i>Playground</span>
+        <h2 class="section-title">Try it on a word</h2>
+        <p class="section-lead">Type anything. The real engine builds a Huffman tree for it as you type: common letters get short codes, rare ones get long codes.</p>
       </div>
-      <ol class="stage-list">
+
+      <div class="play">
+        <label class="play-field">
+          <span class="mini-label">Your text</span>
+          <input id="playInput" type="text" value="ABRACADABRA" spellcheck="false" autocomplete="off">
+        </label>
+        <div class="play-grid">
+          <div class="play-col">
+            <div class="mini-label">Byte · count · code</div>
+            <div id="playTable" class="play-table"></div>
+          </div>
+          <div class="play-col">
+            <div class="mini-label">Encoded bits</div>
+            <div id="playBits" class="play-bits"></div>
+            <div id="playStats" class="play-stats"></div>
+            <p class="play-note">Payload only. A real archive also stores a 14-byte header and 5 bytes per distinct byte, so very short inputs can grow.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pipeline -->
+  <section class="section" id="pipeline">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="pill"><i></i>Pipeline</span>
+        <h2 class="section-title">Eight stages, file to archive</h2>
+        <p class="section-lead">Each stage lights up while it runs.</p>
+      </div>
+      <ol class="stage-grid">
         <li class="pipeline-node" id="archInputFile"><span class="node-num">01</span><span class="node-title">Input file</span><span class="node-desc">Any file, read as raw bytes</span></li>
         <li class="pipeline-node" id="archFileManager"><span class="node-num">02</span><span class="node-title">FileManager</span><span class="node-desc">Streams the bytes in chunks</span></li>
         <li class="pipeline-node" id="archFreqTable"><span class="node-num">03</span><span class="node-title">Frequency table</span><span class="node-desc">Counts each value 0–255</span></li>
-        <li class="pipeline-node" id="archMinHeap"><span class="node-num">04</span><span class="node-title">Min-heap</span><span class="node-desc">Always yields the two rarest nodes</span></li>
-        <li class="pipeline-node" id="archHuffmanTree"><span class="node-num">05</span><span class="node-title">Huffman tree</span><span class="node-desc">Frequent bytes sit near the root</span></li>
-        <li class="pipeline-node" id="archEncoder"><span class="node-num">06</span><span class="node-title">Encoder</span><span class="node-desc">Writes each byte's prefix code</span></li>
-        <li class="pipeline-node" id="archMetadata"><span class="node-num">07</span><span class="node-title">Metadata</span><span class="node-desc">Header, table and padding</span></li>
-        <li class="pipeline-node" id="archCompressed"><span class="node-num">08</span><span class="node-title">Archive</span><span class="node-desc">An SB01 .shrink / .sb file</span></li>
+        <li class="pipeline-node" id="archMinHeap"><span class="node-num">04</span><span class="node-title">Min-heap</span><span class="node-desc">Yields the two rarest nodes</span></li>
+        <li class="pipeline-node" id="archHuffmanTree"><span class="node-num">05</span><span class="node-title">Huffman tree</span><span class="node-desc">Frequent bytes near the root</span></li>
+        <li class="pipeline-node" id="archEncoder"><span class="node-num">06</span><span class="node-title">Encoder</span><span class="node-desc">Writes each prefix code</span></li>
+        <li class="pipeline-node" id="archMetadata"><span class="node-num">07</span><span class="node-title">Metadata</span><span class="node-desc">Header, table, padding</span></li>
+        <li class="pipeline-node" id="archCompressed"><span class="node-num">08</span><span class="node-title">Archive</span><span class="node-desc">SB01 .shrink / .sb file</span></li>
       </ol>
     </div>
   </section>
 
   <footer class="footer">
-    <div class="wrap">
-      <div class="footer-word">ShrinkIt<span>.</span></div>
-      <div class="footer-row">
-        <span>Lossless Huffman compression, in your browser.</span>
-        <a href="https://github.com/deepanshi-code/ShrinkIt">Source on GitHub ↗</a>
-        <span>© 2026</span>
-      </div>
+    <div class="wrap footer-row">
+      <a class="logo" href="#top">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 12l9-5M12 12v10M12 12L3 7"/></svg>
+        <span>ShrinkIt</span>
+      </a>
+      <span class="footer-note">Lossless Huffman compression, in your browser. © 2026</span>
+      <a class="footer-link" href="https://github.com/deepanshi-code/ShrinkIt">Source on GitHub ↗</a>
     </div>
   </footer>
 
@@ -315,9 +395,9 @@
   <dialog id="archModal" class="modal-dialog" aria-labelledby="archModalTitle">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 class="modal-title" id="archModalTitle">System <em>architecture</em></h3>
+        <h3 class="modal-title" id="archModalTitle">System architecture</h3>
         <button type="button" id="btnCloseArchModal" class="btn-x" aria-label="Close architecture details">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
       </div>
       <div class="modal-body">
@@ -333,7 +413,7 @@
           <li><strong>HuffmanDecoder &amp; Decompressor</strong> Walks the tree bit by bit to decode each byte and recreates the original file exactly.</li>
         </ol>
         <div class="format-box">
-          <div class="label">SB01 archive layout</div>
+          <div class="mini-label">SB01 archive layout</div>
           <table class="format-table">
             <tr><td><code>4 B</code></td><td>Magic <code>SB01</code></td></tr>
             <tr><td><code>8 B</code></td><td>Original size, u64 little-endian</td></tr>
@@ -354,6 +434,8 @@
   <div id="liveAnnouncer" class="sr-only" role="status" aria-live="polite"></div>
 
   <script src="sb01.js"></script>
+  <script src="hero-art.js"></script>
+  <script src="example.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
