@@ -62,6 +62,48 @@ C++ engine (16 cases): round trips of empty, single-byte, single-symbol, text, r
 
 ---
 
+## 📊 Benchmark: ShrinkIt vs gzip, Brotli and zstd
+
+How does plain Huffman coding compare with the compressors people actually use? Reproduce with:
+
+```
+npm run bench
+```
+
+The corpus is fixed: files from this repository plus three 1 MiB synthetic files from a seeded generator. Every output is decompressed and checked byte-for-byte. Each codec runs at its default level. Numbers are output size as a % of the original (lower is better, best in **bold**). Measured on Node v24.16.0:
+
+| File | Type | Original | ShrinkIt | gzip | Brotli | zstd | SB01 header |
+|---|---|---:|---:|---:|---:|---:|---:|
+| sample_files/proposal_text.txt | English text | 842 B | 80.5% | 56.4% | **43.2%** | 58.4% | 219 B |
+| sample_files/project_data.csv | CSV | 456 B | 98.2% | 58.1% | **44.3%** | 60.5% | 199 B |
+| sample_files/example_code.c | C source | 1.7 KiB | 81.9% | 37.7% | **32.8%** | 39.7% | 369 B |
+| README.md | Markdown | 8.6 KiB | 67.6% | 44.0% | **35.1%** | 45.5% | 534 B |
+| style.css | CSS | 30.4 KiB | 63.8% | 20.3% | **17.6%** | 23.5% | 384 B |
+| app.js | JavaScript | 57.1 KiB | 65.7% | 27.7% | **23.9%** | 29.6% | 569 B |
+| Report.pdf | PDF (already compressed) | 227.7 KiB | 100.0% (stored) | 95.7% | **94.6%** | 95.9% | 1294 B |
+| synthetic: skewed bytes | 1 MiB, no repeats | 1.00 MiB | 31.3% | 36.5% | **31.2%** | 38.8% | 94 B |
+| synthetic: server log | 1 MiB, very repetitive | 1.00 MiB | 63.8% | 7.2% | **5.1%** | 8.9% | 269 B |
+| synthetic: random bytes | 1 MiB, incompressible | 1.00 MiB | **100.0% (stored)** | 100.0% | 100.0% | 100.0% | 1294 B |
+
+Compression time on the 1 MiB files (fastest of 5 runs; ShrinkIt is the JavaScript engine):
+
+| File | ShrinkIt | gzip | Brotli | zstd |
+|---|---:|---:|---:|---:|
+| synthetic: skewed bytes | 25.3 ms | 159.2 ms | 2006.9 ms | 14.8 ms |
+| synthetic: server log | 18.6 ms | 12.9 ms | 3379.4 ms | 5.3 ms |
+| synthetic: random bytes | 3.7 ms | 31.5 ms | 621.3 ms | 1.9 ms |
+
+**What this shows**
+
+- **Huffman alone loses on real files.** gzip, Brotli and zstd all find repeated strings first (LZ77-style matching) and only then entropy-code what is left. ShrinkIt codes each byte on its own, so it cannot exploit repetition: on the server log it reaches 63.8% while Brotli reaches 5.1%.
+- **When there is nothing to repeat, Huffman is near-optimal.** On the skewed-bytes file every byte is drawn independently, so there are no repeats beyond chance. Here ShrinkIt (31.3%) ties Brotli and beats gzip and zstd at their default levels.
+- **The header dominates small files.** The 5-byte-per-symbol frequency table is 199 B of the 448 B CSV archive. A canonical-Huffman table (code lengths only) would cut that to about 1 byte per symbol.
+- **ShrinkIt never makes a file bigger.** On incompressible input it refuses to write an archive and keeps the original. The other formats always add a few bytes of framing, which is why they show 100.0% but are slightly larger.
+
+The natural next step for the engine is an LZ77 stage before Huffman coding, which is the DEFLATE design that gzip uses.
+
+---
+
 ## 📦 SB01 Archive Format
 
 | Size | Field |
@@ -88,6 +130,7 @@ The decoder rebuilds the exact same tree from the table. Both engines break freq
 | `server.js` | Local dev server and bridge to the C++ binary |
 | `sample_files/` | Sample inputs, plus golden archives made by the C++ engine |
 | `tests/` | JavaScript test suite |
+| `bench/` | Benchmark against gzip, Brotli and zstd (`npm run bench`) |
 
 ---
 
